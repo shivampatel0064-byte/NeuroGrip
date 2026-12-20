@@ -95,8 +95,22 @@ TIME_ZONE = "Asia/Kolkata"
 USE_I18N = True
 USE_TZ = True
 
-STATIC_URL = "static/"
-STATICFILES_DIRS = [BASE_DIR / "static"]
+STATIC_URL = "/static/"
+
+STATICFILES_DIRS = [
+    BASE_DIR / "static",
+]
+
+STATIC_ROOT = BASE_DIR / "staticfiles"
+
+STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+    },
+}
 # RehabFlex exercise-category model (scikit-learn pickle) and its demo dataset
 ML_MODEL_PATH = BASE_DIR / "ml_models" / "rehabflex_model.pkl"
 ML_DEMO_DATA_PATH = BASE_DIR / "data" / "rehabflex_demo_data.csv"
