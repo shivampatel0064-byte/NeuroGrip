@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block page_title %}Reports{% endblock %}
+{% block page_sub %}View patient progress and generate reports.{% endblock %}
+{% block content %}
+<form method="get" class="row g-2 mb-4">
+  <div class="col-md-4"><select name="patient" class="form-select" onchange="this.form.submit()">
+    <option value="">All patients</option>
+    {% for p in patients %}<option value="{{ p.pk }}" {% if pid == p.pk|stringformat:"s" %}selected{% endif %}>{{ p.user.display_name }}</option>{% endfor %}</select></div>
+  <div class="col-md-3"><select name="days" class="form-select" onchange="this.form.submit()">
+    {% for d in day_options %}<option value="{{ d }}" {% if d == days %}selected{% endif %}>Last {{ d }} days</option>{% endfor %}</select></div>
+  <div class="col-md-auto ms-md-auto"><button class="btn btn-primary" name="download" value="1"><i class="bi bi-download"></i> Generate report (CSV)</button></div>
+</form>
+<div class="row g-3">
+  <div class="col-lg-7"><div class="panel"><h6>Patient progress summary</h6>
+    <table class="table table-x table-hover">
+      <thead><tr><th>Patient</th><th>Sessions</th><th>Progress</th><th>Status</th></tr></thead>
+      <tbody>{% for r in rows %}
+        <tr><td>{{ r.patient.user.display_name }}</td><td>{{ r.sessions }}</td><td>{{ r.progress }}%</td>
+          <td>{% include "partials/_patient_status.html" with alerts=r.alerts has_plan=r.has_plan %}</td></tr>
+      {% empty %}<tr><td colspan="4" class="text-muted">No patients.</td></tr>{% endfor %}</tbody></table></div></div>
+  <div class="col-lg-5"><div class="panel"><h6>Average improvement vs previous {{ days }} days</h6>
+    <canvas id="impChart" height="200"></canvas></div></div>
+</div>
+{{ improvement|json_script:"imp-data" }}
+{% endblock %}
+{% block scripts %}
+<script>
+const d = JSON.parse(document.getElementById("imp-data").textContent);
+new Chart(document.getElementById("impChart"), {
+  type: "bar",
+  data: { labels: d.labels, datasets: [{ data: d.values, backgroundColor: [PALETTE.blue, PALETTE.green, PALETTE.purple], borderRadius: 6 }] },
+  options: { plugins: { legend: { display: false } }, scales: { y: { ticks: { callback: v => v + "%" } } } }
+});
+</script>
+{% endblock %}

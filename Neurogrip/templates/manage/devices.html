@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Devices{% endblock %}
+{% block page_title %}Manage devices{% endblock %}
+{% block page_sub %}Monitor and manage rehabilitation gloves.{% endblock %}
+{% block top_actions %}<button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addDevice"><i class="bi bi-plus-lg"></i> Add device</button>{% endblock %}
+{% block content %}
+<div class="panel"><table class="table table-x table-hover">
+  <thead><tr><th>Device ID</th><th>Patient</th><th>Status</th><th>Battery</th><th>Last sync</th><th>API key</th><th class="text-end">Actions</th></tr></thead>
+  <tbody>{% for d in devices %}
+    <tr><td>{{ d.serial_number }}</td><td>{{ d.patient.user.display_name|default:"–" }}</td>
+      <td>{% if d.status != 'active' %}<span class="pill amber">{{ d.get_status_display }}</span>{% elif d.is_online %}<span class="pill green">Online</span>{% else %}<span class="pill red">Offline</span>{% endif %}</td>
+      <td class="batt">{% if d.battery_level is not None %}<i class="bi bi-battery-half"></i> {{ d.battery_level }}%{% else %}–{% endif %}</td>
+      <td>{% if d.last_seen %}{{ d.last_seen|timesince }} ago{% else %}never{% endif %}</td>
+      <td><code class="small">{{ d.api_key }}</code></td>
+      <td class="text-end"><a class="btn btn-sm btn-outline-light" href="{% url 'admin:devices_device_change' d.pk %}"><i class="bi bi-pencil"></i></a></td></tr>
+  {% empty %}<tr><td colspan="7" class="text-muted">No devices yet. Add the first glove.</td></tr>{% endfor %}</tbody></table></div>
+
+<div class="modal fade" id="addDevice" tabindex="-1"><div class="modal-dialog"><div class="modal-content" style="background:var(--panel);border:1px solid var(--line)">
+  <form method="post">{% csrf_token %}
+    <div class="modal-header border-0"><h5 class="modal-title">Add device</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body">{{ form.as_p }}</div>
+    <div class="modal-footer border-0"><button class="btn btn-primary">Register device</button></div>
+  </form></div></div></div>
+{% endblock %}
+{% block scripts %}{% if show_modal %}<script>new bootstrap.Modal(document.getElementById("addDevice")).show();</script>{% endif %}{% endblock %}

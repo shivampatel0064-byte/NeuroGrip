@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Hand Mirror{% endblock %}
+{% block page_title %}Live Hand Mirror{% endblock %}
+{% block page_sub %}Mirrored webcam with live hand landmarks and estimated finger-bend angles.{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-xl-8">
+    <div class="panel">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <div>
+          <h5 class="mb-1">Camera mirror</h5>
+          <div class="text-muted small">Allow camera access when your browser asks.</div>
+        </div>
+        <span id="mirror-status" class="badge text-bg-secondary">Camera stopped</span>
+      </div>
+      <div class="mirror-stage" id="mirror-stage">
+        <video id="mirror-video" autoplay playsinline muted></video>
+        <canvas id="mirror-overlay"></canvas>
+        <div id="mirror-placeholder" class="mirror-placeholder">
+          <i class="bi bi-camera-video fs-1"></i>
+          <div class="mt-2">Start camera to open your hand mirror</div>
+        </div>
+      </div>
+      <div class="d-flex gap-2 flex-wrap mt-3">
+        <button id="mirror-start" class="btn btn-primary"><i class="bi bi-camera-video"></i> Start camera</button>
+        <button id="mirror-stop" class="btn btn-outline-secondary" disabled><i class="bi bi-stop-circle"></i> Stop</button>
+      </div>
+      {% if can_control %}
+      <form class="d-none">{% csrf_token %}</form>
+      <div class="panel mt-3 p-3">
+        <h6 class="mb-2">Clinician-controlled mirror assist</h6>
+        <div class="small text-muted mb-2">Standalone motor bench test — no patient session or glove required.</div>
+        <label class="form-label small" for="mirror-speed">Motor speed</label>
+        <select id="mirror-speed" class="form-select mb-2">
+          <option value="15">Fast</option>
+          <option value="30" selected>Normal</option>
+          <option value="60">Slow</option>
+          <option value="100">Very slow</option>
+        </select>
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" id="mirror-assist-enable">
+          <label class="form-check-label small" for="mirror-assist-enable">Enable prototype servo assist from live hand tracking</label>
+        </div>
+        <div class="small text-warning mt-2">This maps webcam finger estimates to 0°–180° servo targets. Prototype only; test motors unloaded and keep the physical power disconnect within reach.</div>
+      </div>
+      {% else %}
+      <div class="alert alert-info small mt-3">Mirror tracking is visual-only for patient accounts. A therapist must enable servo assist.</div>
+      {% endif %}
+      <div id="mirror-message" class="small text-muted mt-3" role="status">Camera and hand tracking are off.</div>
+    </div>
+  </div>
+  <div class="col-xl-4">
+    <div class="panel">
+      <h5>Finger movement</h5>
+      <p class="text-muted small">Angles are estimated from visible hand landmarks. They are for prototype visualization, not clinical measurement.</p>
+      <div id="mirror-fingers" class="vstack gap-3">
+        <div class="mirror-finger" data-finger="Thumb"><div class="d-flex justify-content-between"><span>Thumb</span><strong>—°</strong></div><div class="progress"><div class="progress-bar" style="width:0%"></div></div></div>
+        <div class="mirror-finger" data-finger="Index"><div class="d-flex justify-content-between"><span>Index</span><strong>—°</strong></div><div class="progress"><div class="progress-bar" style="width:0%"></div></div></div>
+        <div class="mirror-finger" data-finger="Middle"><div class="d-flex justify-content-between"><span>Middle</span><strong>—°</strong></div><div class="progress"><div class="progress-bar" style="width:0%"></div></div></div>
+        <div class="mirror-finger" data-finger="Ring"><div class="d-flex justify-content-between"><span>Ring</span><strong>—°</strong></div><div class="progress"><div class="progress-bar" style="width:0%"></div></div></div>
+        <div class="mirror-finger" data-finger="Little"><div class="d-flex justify-content-between"><span>Little</span><strong>—°</strong></div><div class="progress"><div class="progress-bar" style="width:0%"></div></div></div>
+      </div>
+      <hr>
+      <div class="d-flex justify-content-between"><span class="text-muted small">Hand detection</span><strong id="mirror-detection">Not started</strong></div>
+      <div class="d-flex justify-content-between mt-2"><span class="text-muted small">FPS</span><strong id="mirror-fps">—</strong></div>
+    </div>
+    <div class="panel mt-3">
+      <h6>How to use</h6>
+      <ol class="small text-muted mb-0">
+        <li>Click Start camera and allow permission.</li>
+        <li>Keep one hand fully visible in the frame.</li>
+        <li>Move fingers slowly and watch the live angle estimates.</li>
+        <li>Click Stop when finished.</li>
+      </ol>
+    </div>
+  </div>
+</div>
+<style>
+.mirror-stage{position:relative;width:100%;aspect-ratio:4/3;max-height:620px;background:#080d18;border-radius:14px;overflow:hidden}
+.mirror-stage video{width:100%;height:100%;object-fit:contain;transform:scaleX(-1);display:block}
+.mirror-stage canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.mirror-placeholder{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#9aa9c2;background:#080d18}
+.mirror-finger .progress{height:8px;background:rgba(130,150,190,.16)}
+.mirror-finger .progress-bar{background:#19c37d}
+</style>
+{% endblock %}
+{% block scripts %}
+<script type="module" src="{% static 'js/hand-mirror.js' %}" data-model-url="{% static 'models/hand_landmarker.task' %}" data-assist-url="{% url 'api_mirror_assist' %}" data-assist-stop-url="{% url 'api_mirror_assist_stop' %}" data-can-assist="{{ can_control|yesno:'true,false' }}"></script>
+{% endblock %}

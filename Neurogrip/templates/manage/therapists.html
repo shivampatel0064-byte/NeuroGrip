@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Therapists{% endblock %}
+{% block page_title %}Therapists{% endblock %}
+{% block page_sub %}Clinicians and their caseloads.{% endblock %}
+{% block top_actions %}<a class="btn btn-primary btn-sm" href="{% url 'admin_user_create' %}?role=therapist"><i class="bi bi-plus-lg"></i> Add therapist</a>{% endblock %}
+{% block content %}
+<div class="panel"><table class="table table-x table-hover">
+  <thead><tr><th>Therapist</th><th>Specialization</th><th>License</th><th>Patients</th><th>Status</th></tr></thead>
+  <tbody>{% for t in therapists %}
+    <tr><td>{{ t.display_name }}<div class="text-muted" style="font-size:.74rem">{{ t.email|default:t.username }}</div></td>
+      <td>{{ t.therapist_profile.specialization|default:"–" }}</td><td>{{ t.therapist_profile.license_number|default:"–" }}</td>
+      <td>{{ t.n_patients }}</td>
+      <td>{% if t.is_active %}<span class="pill green">Active</span>{% else %}<span class="pill gray">Inactive</span>{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="5" class="text-muted">No therapists yet.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

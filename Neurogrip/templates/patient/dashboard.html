@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Hello, {{ user.first_name|default:user.username }}!{% endblock %}
+{% block page_sub %}Your recovery journey matters. Keep going!{% endblock %}
+{% block content %}
+<div class="hero mb-4">
+  <div class="text-muted small">Today's exercise</div>
+  {% if open_session %}
+    <h2>{{ open_session.exercise.name }}</h2>
+    <div class="text-muted">Session in progress</div>
+    <a class="btn btn-primary mt-3" href="{% url 'session_detail' open_session.pk %}">Continue session <i class="bi bi-arrow-right"></i></a>
+  {% elif next_ex %}
+    <h2>{{ next_ex.name }}</h2>
+    <div class="text-muted">{{ next_ex.sets }} sets • {{ next_ex.target_reps }} reps</div>
+    <form method="post" action="{% url 'start_session' next_ex.pk %}" class="mt-3">{% csrf_token %}
+      <button class="btn btn-primary">Start exercise <i class="bi bi-arrow-right"></i></button></form>
+  {% elif exercises %}
+    <h2>All done for today 🎉</h2><div class="text-muted">Great work. Rest your hand and come back tomorrow.</div>
+  {% else %}
+    <h2>No plan yet</h2><div class="text-muted">Your therapist hasn't assigned an exercise plan yet.</div>
+  {% endif %}
+  <i class="bi bi-hand-index-thumb hero-art"></i>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4"><div class="panel">
+    <h6>Treatment progress</h6>
+    <div class="d-flex align-items-center gap-3">
+      <div class="ring" style="--p: {{ tp.pct }}"><span>{{ tp.pct }}%</span></div>
+      <div class="text-muted small">{{ tp.done }} of {{ tp.total }} sessions</div>
+    </div>
+  </div></div>
+  <div class="col-md-4"><div class="panel">
+    <h6>Latest range of motion</h6>
+    {% if last %}
+    <div class="row text-center mt-2">
+      <div class="col"><div class="text-muted small">Max angle</div><div class="fs-3 fw-bold">{{ last.max_angle|floatformat:0|default:"–" }}°</div></div>
+      <div class="col"><div class="text-muted small">Grip force</div><div class="fs-3 fw-bold">{{ last.avg_force|floatformat:1|default:"–" }}<small class="fs-6"> N</small></div></div>
+    </div>
+    {% else %}<div class="text-muted">Complete a session to see your numbers.</div>{% endif %}
+  </div></div>
+  <div class="col-md-4"><div class="panel">
+    <h6>Next appointment</h6>
+    {% if next_appt %}
+      <div class="d-flex gap-3 align-items-center">
+        <div class="stat"><div class="ico"><i class="bi bi-calendar-event"></i></div></div>
+        <div><div class="fw-semibold">{{ next_appt.scheduled_at|date:"M d, Y" }}</div>
+          <div class="text-muted small">{{ next_appt.scheduled_at|time:"g:i A" }}</div>
+          <div class="text-muted small">{{ next_appt.therapist.display_name }}</div></div>
+      </div>
+    {% else %}<div class="text-muted">Nothing scheduled.</div>{% endif %}
+  </div></div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-4"><div class="panel">
+    <h6>Consistency</h6>
+    <div class="list-line"><span class="text-muted">7-day adherence</span><span class="ms-auto fw-bold">{{ adherence }}%</span></div>
+    <div class="list-line"><span class="text-muted">Day streak</span><span class="ms-auto fw-bold">{{ streak }}</span></div>
+    <div class="list-line"><span class="text-muted">Therapist</span><span class="ms-auto">{{ patient.therapist.display_name|default:"Not assigned" }}</span></div>
+  </div></div>
+  <div class="col-lg-8"><div class="panel">
+    <h6>Recent sessions</h6>
+    <table class="table table-x table-hover">
+      <thead><tr><th>Date</th><th>Exercise</th><th>Reps</th><th>Angle</th><th>Force</th><th>Pain</th></tr></thead>
+      <tbody>{% for s in recent_sessions %}
+        <tr><td>{{ s.started_at|date:"d M H:i" }}</td><td>{{ s.exercise }}</td><td>{{ s.reps_completed }}</td>
+          <td>{{ s.max_angle|floatformat:0|default:"–" }}</td><td>{{ s.avg_force|floatformat:1|default:"–" }}</td>
+          <td>{{ s.pain_score|default_if_none:"–" }}</td></tr>
+      {% empty %}<tr><td colspan="6" class="text-muted">No sessions yet.</td></tr>{% endfor %}</tbody>
+    </table>
+  </div></div>
+</div>
+{% endblock %}

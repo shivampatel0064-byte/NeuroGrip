@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Admin dashboard{% endblock %}
+{% block page_title %}Admin dashboard{% endblock %}
+{% block page_sub %}System overview and management.{% endblock %}
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3"><div class="panel stat"><div><div class="lbl">Total users</div><div class="num">{{ total_users }}</div></div><div class="ico ms-auto"><i class="bi bi-people"></i></div></div></div>
+  <div class="col-6 col-lg-3"><div class="panel stat"><div><div class="lbl">Patients</div><div class="num">{{ patients_count }}</div></div><div class="ico green ms-auto"><i class="bi bi-person-heart"></i></div></div></div>
+  <div class="col-6 col-lg-3"><div class="panel stat"><div><div class="lbl">Therapists</div><div class="num">{{ therapists_count }}</div></div><div class="ico ms-auto"><i class="bi bi-person-badge"></i></div></div></div>
+  <div class="col-6 col-lg-3"><div class="panel stat"><div><div class="lbl">Devices</div><div class="num">{{ devices_count }}</div></div><div class="ico green ms-auto"><i class="bi bi-cpu"></i></div></div></div>
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-lg-7"><div class="panel"><h6>Recent activity</h6>
+    {% for a in activity %}
+    <div class="list-line"><div class="stat"><div class="ico" style="width:38px;height:38px;font-size:1.05rem"><i class="bi {{ a.icon }}"></i></div></div>
+      <div>{{ a.message }}</div><div class="ms-auto text-muted small text-nowrap">{{ a.created_at|timesince }} ago</div></div>
+    {% empty %}<div class="text-muted">Nothing yet. Activity shows up as users and devices are added.</div>{% endfor %}
+  </div></div>
+  <div class="col-lg-5"><div class="panel"><h6>System status</h6>
+    <div class="list-line"><span class="dot"></span>Application running<span class="ms-auto text-muted small">{{ sessions_today }} sessions today</span></div>
+    <div class="list-line"><span class="dot"></span>Database connected</div>
+    <div class="list-line"><span class="dot {% if devices_online == 0 and devices_count > 0 %}off{% endif %}"></span>Device gateway<span class="ms-auto text-muted small">{{ devices_online }} of {{ devices_count }} devices online</span></div>
+  </div></div>
+</div>
+{% if unassigned %}
+<div class="panel"><h6>Patients without a therapist</h6>
+  {% for p in unassigned %}
+  <form method="post" action="{% url 'admin_assign_patient' p.pk %}" class="list-line">{% csrf_token %}
+    <input type="hidden" name="next" value="admin_dashboard">
+    <div class="avatar" style="width:32px;height:32px">{{ p.user.initials }}</div><div>{{ p.user.display_name }}</div>
+    <select name="therapist" class="form-select form-select-sm ms-auto" style="max-width:220px">
+      <option value="">Choose therapist</option>{% for t in therapists %}<option value="{{ t.pk }}">{{ t.display_name }}</option>{% endfor %}</select>
+    <button class="btn btn-primary btn-sm">Assign</button></form>
+  {% endfor %}</div>
+{% endif %}
+{% endblock %}

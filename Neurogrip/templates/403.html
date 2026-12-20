@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}No access{% endblock %}
+{% block page_title %}You can't open this page{% endblock %}
+{% block page_sub %}Your account doesn't have access to it.{% endblock %}
+{% block content %}<a class="btn btn-primary" href="{% url 'role_redirect' %}">Go to my dashboard</a>{% endblock %}

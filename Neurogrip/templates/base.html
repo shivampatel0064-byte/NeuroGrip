@@ -1,0 +1,87 @@
+{% load static %}<!doctype html>
+<html lang="en" data-bs-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Dashboard{% endblock %} · HandRehab</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="{% static 'css/app.css' %}" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+</head>
+<body>
+{% with u=request.resolver_match.url_name %}
+<div class="app">
+  <aside class="sidebar">
+    <a class="brand" href="{% url 'role_redirect' %}"><i class="bi bi-hand-index-thumb"></i> HandRehab</a>
+    <nav class="side-nav">
+      {% if user.role == 'patient' %}
+        <a class="side-link {% if u == 'patient_dashboard' %}active{% endif %}" href="{% url 'patient_dashboard' %}"><i class="bi bi-grid-1x2"></i> Dashboard</a>
+        <a class="side-link {% if u == 'patient_exercises' or u == 'session_detail' %}active{% endif %}" href="{% url 'patient_exercises' %}"><i class="bi bi-list-check"></i> Exercises</a>
+        <a class="side-link {% if u == 'hand_mirror' %}active{% endif %}" href="{% url 'hand_mirror' %}"><i class="bi bi-camera-video"></i> Hand Mirror</a>
+        <a class="side-link {% if u == 'patient_progress' %}active{% endif %}" href="{% url 'patient_progress' %}"><i class="bi bi-bar-chart-line"></i> Progress</a>
+        <a class="side-link {% if u == 'report_history' %}active{% endif %}" href="{% url 'report_history' %}"><i class="bi bi-file-earmark-medical"></i> AI Report History</a>
+        <a class="side-link {% if u == 'patient_appointments' %}active{% endif %}" href="{% url 'patient_appointments' %}"><i class="bi bi-calendar3"></i> Appointments</a>
+        <a class="side-link {% if u == 'profile' or u == 'password_change' %}active{% endif %}" href="{% url 'profile' %}"><i class="bi bi-person"></i> Profile</a>
+      {% elif user.role == 'therapist' %}
+        <a class="side-link {% if u == 'therapist_dashboard' %}active{% endif %}" href="{% url 'therapist_dashboard' %}"><i class="bi bi-grid-1x2"></i> Dashboard</a>
+        <a class="side-link {% if u == 'therapist_patients' or u == 'patient_detail' %}active{% endif %}" href="{% url 'therapist_patients' %}"><i class="bi bi-people"></i> Patients</a>
+        <a class="side-link {% if u == 'therapist_plans' or u == 'exercise_library' %}active{% endif %}" href="{% url 'therapist_plans' %}"><i class="bi bi-clipboard2-pulse"></i> Exercise Plans</a>
+        <a class="side-link {% if u == 'therapist_sessions' %}active{% endif %}" href="{% url 'therapist_sessions' %}"><i class="bi bi-activity"></i> Sessions</a>
+        <a class="side-link {% if u == 'therapist_reports' %}active{% endif %}" href="{% url 'therapist_reports' %}"><i class="bi bi-file-earmark-bar-graph"></i> Reports</a>
+        <a class="side-link {% if u == 'report_history' %}active{% endif %}" href="{% url 'report_history' %}"><i class="bi bi-file-earmark-medical"></i> AI Report History</a>
+        <a class="side-link {% if u == 'hardware_console' %}active{% endif %}" href="{% url 'hardware_console' %}"><i class="bi bi-cpu"></i> Glove Controls</a>
+        <a class="side-link {% if u == 'hand_mirror' %}active{% endif %}" href="{% url 'hand_mirror' %}"><i class="bi bi-camera-video"></i> Hand Mirror</a>
+        <a class="side-link {% if u == 'profile' or u == 'password_change' %}active{% endif %}" href="{% url 'profile' %}"><i class="bi bi-person"></i> Profile</a>
+      {% elif user.role == 'admin' %}
+        <a class="side-link {% if u == 'admin_dashboard' %}active{% endif %}" href="{% url 'admin_dashboard' %}"><i class="bi bi-grid-1x2"></i> Dashboard</a>
+        <a class="side-link {% if u == 'admin_users' or u == 'admin_user_create' %}active{% endif %}" href="{% url 'admin_users' %}"><i class="bi bi-person-gear"></i> Users</a>
+        <a class="side-link {% if u == 'admin_patients' %}active{% endif %}" href="{% url 'admin_patients' %}"><i class="bi bi-people"></i> Patients</a>
+        <a class="side-link {% if u == 'admin_therapists' %}active{% endif %}" href="{% url 'admin_therapists' %}"><i class="bi bi-person-badge"></i> Therapists</a>
+        <a class="side-link {% if u == 'admin_devices' %}active{% endif %}" href="{% url 'admin_devices' %}"><i class="bi bi-cpu"></i> Devices</a>
+        <a class="side-link {% if u == 'hardware_console' %}active{% endif %}" href="{% url 'hardware_console' %}"><i class="bi bi-sliders"></i> Glove Controls</a>
+        <a class="side-link {% if u == 'hand_mirror' %}active{% endif %}" href="{% url 'hand_mirror' %}"><i class="bi bi-camera-video"></i> Hand Mirror</a>
+        <a class="side-link {% if u == 'admin_reports' %}active{% endif %}" href="{% url 'admin_reports' %}"><i class="bi bi-file-earmark-bar-graph"></i> Reports</a>
+        <a class="side-link {% if u == 'report_history' %}active{% endif %}" href="{% url 'report_history' %}"><i class="bi bi-file-earmark-medical"></i> AI Report History</a>
+        <a class="side-link {% if u == 'admin_settings' or u == 'profile' or u == 'password_change' %}active{% endif %}" href="{% url 'admin_settings' %}"><i class="bi bi-gear"></i> Settings</a>
+      {% endif %}
+    </nav>
+    <form method="post" action="{% url 'logout' %}">{% csrf_token %}
+      <button class="side-link"><i class="bi bi-power"></i> Logout</button>
+    </form>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div>
+        <h1 class="page-title">{% block page_title %}{% endblock %}</h1>
+        <p class="page-sub">{% block page_sub %}{% endblock %}</p>
+      </div>
+      <div class="d-flex align-items-center gap-3">
+        {% block top_actions %}{% endblock %}
+        <a class="user-chip" href="{% url 'profile' %}">
+          <div class="avatar">{{ user.initials }}</div>
+          <div class="lh-sm d-none d-sm-block"><div class="fw-semibold small">{{ user.display_name }}</div>
+            <div class="text-muted" style="font-size:.74rem">{{ user.get_role_display }}</div></div>
+        </a>
+      </div>
+    </header>
+
+    {% for m in messages %}
+      <div class="alert alert-{{ m.tags|default:'info' }} alert-dismissible fade show">{{ m }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </div>
+</div>
+{% endwith %}
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  Chart.defaults.color = "#8a9bb9";
+  Chart.defaults.borderColor = "rgba(120,150,210,.14)";
+  Chart.defaults.plugins.legend.labels.usePointStyle = true;
+  window.PALETTE = { blue: "#4f8bff", green: "#19c37d", purple: "#8b5cf6", amber: "#f5a524", red: "#ef4444" };
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,25 @@
+<div class="row g-3">
+  <div class="col-lg-8"><div class="panel">
+    <h6>Range of motion &amp; grip force</h6><canvas id="romChart" height="130"></canvas></div></div>
+  <div class="col-lg-4"><div class="panel">
+    <h6>Patient-reported pain</h6><canvas id="painChart" height="190"></canvas></div></div>
+</div>
+{{ chart|json_script:"chart-data" }}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const d = JSON.parse(document.getElementById("chart-data").textContent);
+  const P = window.PALETTE;
+  new Chart(document.getElementById("romChart"), {
+    type: "line",
+    data: { labels: d.labels, datasets: [
+      { label: "Max angle (°)", data: d.max_angle, yAxisID: "y", borderColor: P.blue, backgroundColor: P.blue, tension: .3, pointRadius: 2 },
+      { label: "Avg grip force (N)", data: d.avg_force, yAxisID: "y1", borderColor: P.green, backgroundColor: P.green, tension: .3, pointRadius: 2 } ] },
+    options: { spanGaps: true, scales: { y: { position: "left" }, y1: { position: "right", grid: { drawOnChartArea: false } } } }
+  });
+  new Chart(document.getElementById("painChart"), {
+    type: "bar",
+    data: { labels: d.labels, datasets: [{ label: "Pain (0-10)", data: d.pain, backgroundColor: P.purple, borderRadius: 4 }] },
+    options: { scales: { y: { min: 0, max: 10 } } }
+  });
+});
+</script>

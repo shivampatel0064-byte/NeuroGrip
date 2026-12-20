@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RehabFlex — Dashboard Starter</title>
+<style>
+:root{
+  --bg:#0b1020;--panel:#121a2d;--panel2:#172239;--border:#26334d;
+  --text:#eef3ff;--muted:#94a3bd;--teal:#48d7c1;--blue:#83a9ff;
+  --amber:#f6c66a;--red:#ff818b;--green:#7ce0a0;--radius:16px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(900px 500px at 70% -10%,#172a48 0%,transparent 65%),var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.app{display:grid;grid-template-columns:245px minmax(0,1fr);min-height:100vh}
+.sidebar{border-right:1px solid var(--border);padding:24px 16px;background:rgba(10,15,30,.8)}
+.brand{display:flex;align-items:center;gap:11px;padding:4px 8px 26px}
+.brandmark{width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,var(--teal),#5f91ff);display:grid;place-items:center;color:#081321;font-weight:900;font-size:21px}
+.brand strong{display:block;font-size:17px;letter-spacing:.3px}.brand small{color:var(--muted);font-size:11px;letter-spacing:1.4px}
+.navlabel{color:#6f809f;font-size:10px;font-weight:800;letter-spacing:1.5px;padding:14px 12px 7px}
+.nav{display:flex;flex-direction:column;gap:5px}
+.nav button{border:1px solid transparent;background:transparent;color:#aebbd2;padding:11px 12px;border-radius:11px;text-align:left;display:flex;align-items:center;gap:12px}
+.nav button .ico{width:20px;text-align:center;font-size:16px}
+.nav button.active{background:#1a2941;border-color:#2c4962;color:var(--teal)}
+.nav button:hover{background:#17243a;color:var(--text)}
+.sidebar-foot{margin-top:35px;border:1px solid var(--border);border-radius:13px;padding:13px;color:var(--muted);font-size:12px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--amber);margin-right:7px}
+main{min-width:0;padding:28px clamp(16px,3vw,38px) 40px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px}
+.eyebrow{color:var(--teal);font-size:11px;letter-spacing:1.8px;font-weight:800;text-transform:uppercase}
+h1{font-size:clamp(25px,3vw,34px);line-height:1.15;margin:7px 0 8px;letter-spacing:-.8px}
+.sub{color:var(--muted);margin:0}
+.top-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pill{border:1px solid var(--border);border-radius:999px;padding:8px 12px;color:var(--muted);font-size:12px;white-space:nowrap}
+.pill b{color:var(--amber);font-weight:700}
+.btn{border:1px solid #35536a;background:#1c3448;color:var(--text);padding:10px 14px;border-radius:10px;font-weight:700}
+.btn:hover{filter:brightness(1.12)}.btn.primary{background:var(--teal);color:#06221f;border-color:var(--teal)}
+.btn.ghost{background:transparent;border-color:var(--border);color:var(--muted)}
+.btn.danger{background:#3a202b;border-color:#6b3949;color:#ffb4bb}
+.page{display:none}.page.active{display:block}
+.grid{display:grid;gap:16px}.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin:20px 0}
+.card{background:linear-gradient(160deg,rgba(23,34,57,.94),rgba(17,25,43,.96));border:1px solid var(--border);border-radius:var(--radius);padding:19px;min-width:0}
+.cardhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.card h2{font-size:16px;margin:0}.muted{color:var(--muted)}.small{font-size:12px}
+.statlabel{color:var(--muted);font-size:12px}.statnum{font-size:29px;font-weight:800;letter-spacing:-.7px;margin:8px 0 3px}.trend{font-size:12px;color:var(--teal)}
+.two{grid-template-columns:minmax(0,1.25fr) minmax(280px,.75fr)}
+.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.status{display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:5px 9px;background:#263044;color:var(--muted);font-size:11px}
+.status.demo{background:#392f1c;color:var(--amber)}.status.ok{background:#17382f;color:var(--green)}
+.linechart{width:100%;height:170px;display:block}
+.chartlabels{display:flex;justify-content:space-between;color:#71829f;font-size:11px;margin-top:5px}
+.barrow{display:grid;grid-template-columns:120px minmax(0,1fr) 34px;gap:10px;align-items:center;margin:15px 0;font-size:12px}
+.bar{height:8px;background:#26344c;border-radius:99px;overflow:hidden}.bar span{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--blue));border-radius:99px}
+.notice{padding:13px 15px;border:1px solid #5a4a2a;background:#292719;color:#e8d7a7;border-radius:12px;font-size:12px;margin-bottom:17px}
+.notice strong{color:#ffe4a0}
+.sectiontitle{margin:22px 0 13px;font-size:17px}
+.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.field{display:flex;flex-direction:column;gap:6px}.field label{font-size:12px;color:#a9b7cf}
+.field input,.field select,.field textarea{width:100%;background:#0d1526;border:1px solid #30405c;border-radius:9px;padding:11px 12px;color:var(--text);outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--teal)}
+.field input[type=range]{padding:0;accent-color:var(--teal)}
+.form-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:17px}
+.resultbox{border:1px dashed #3d5771;border-radius:12px;padding:16px;background:#101a2c;margin-top:15px}
+.resultbox h3{margin:0 0 6px;font-size:16px}.resultbox p{margin:0;color:var(--muted);font-size:13px}
+.servo{display:grid;grid-template-columns:120px minmax(100px,1fr) 52px;gap:12px;align-items:center;margin:17px 0}
+.servo label{font-size:13px}.servo input{width:100%;accent-color:var(--teal)}.degree{font-variant-numeric:tabular-nums;text-align:right;color:var(--teal);font-weight:800}
+.devicepanel{display:flex;align-items:center;gap:14px;padding:16px;border:1px solid var(--border);border-radius:13px;background:#10192a}
+.deviceicon{font-size:24px;width:48px;height:48px;border-radius:13px;background:#1d3044;display:grid;place-items:center}
+.chatbox{display:flex;flex-direction:column;gap:12px;min-height:240px;max-height:390px;overflow:auto;padding:13px;background:#0c1424;border:1px solid var(--border);border-radius:12px;margin-bottom:12px}
+.msg{max-width:88%;padding:11px 13px;border-radius:12px;font-size:13px}.msg.ai{align-self:flex-start;background:#1b2b43;color:#dce7fa}.msg.user{align-self:flex-end;background:#17443f;color:#e0fff8}
+.chatinput{display:flex;gap:8px}.chatinput input{flex:1;min-width:0;background:#0d1526;border:1px solid #30405c;border-radius:9px;padding:12px;color:var(--text)}
+.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--border)}th{color:#8fa0bb;font-weight:600}td{color:#dbe4f4}
+.kv{display:grid;grid-template-columns:1fr auto;gap:10px;padding:11px 0;border-bottom:1px solid var(--border);font-size:13px}.kv:last-child{border:0}
+.footer{margin-top:24px;color:#6f809c;font-size:11px;text-align:center}
+.toast{position:fixed;bottom:20px;right:20px;background:#1d3045;border:1px solid #45627d;color:var(--text);padding:12px 16px;border-radius:11px;max-width:320px;display:none;z-index:20}
+@media(max-width:1050px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}}
+@media(max-width:700px){.app{grid-template-columns:1fr}.sidebar{border-right:0;border-bottom:1px solid var(--border);padding:12px}.brand{padding:4px 8px 12px}.nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.navlabel,.sidebar-foot{display:none}main{padding:22px 14px}.topbar{align-items:flex-start;flex-direction:column}.formgrid,.three{grid-template-columns:1fr}.servo{grid-template-columns:95px minmax(60px,1fr) 42px}.stats{gap:10px}.card{padding:15px}}
+</style>
+</head>
+<body>
+<div class="app" id="rehabflex-app">
+  <aside class="sidebar">
+    <div class="brand"><div class="brandmark">R</div><div><strong>RehabFlex</strong><small>REHABILITATION SYSTEM</small></div></div>
+    <div class="navlabel">WORKSPACE</div>
+    <nav class="nav" aria-label="Main navigation">
+      <button class="active" data-page="overview"><span class="ico">◫</span>Overview</button>
+      <button data-page="assessment"><span class="ico">＋</span>Patient assessment</button>
+      <button data-page="recommendations"><span class="ico">✦</span>ML recommendations</button>
+      <button data-page="assistant"><span class="ico">◉</span>Local AI assistant</button>
+      <button data-page="control"><span class="ico">⌘</span>Servo control</button>
+      <button data-page="progress"><span class="ico">↗</span>Progress monitoring</button>
+      <button data-page="settings"><span class="ico">⚙</span>Connections & settings</button>
+    </nav>
+    <div class="sidebar-foot"><span class="dot"></span><b>Prototype mode</b><br><span style="display:block;margin-top:6px">No patient records are saved. Hardware and AI connections are not active in this standalone demo.</span></div>
+  </aside>
+  <main>
+    <header class="topbar">
+      <div><div class="eyebrow">RehabFlex / Prototype</div><h1 id="page-title">System overview</h1><p class="sub" id="page-subtitle">A starter interface for the rehabilitation glove project.</p></div>
+      <div class="top-actions"><span class="pill"><b>● Demo</b> &nbsp; integrations offline</span><button class="btn ghost" id="checkApiBtn">Check API</button></div>
+    </header>
+
+    <section class="page active" id="page-overview">
+      <div class="notice"><strong>Development prototype:</strong> all figures and activity below are illustrative. This interface is not a medical device and must not be used to decide or deliver patient treatment.</div>
+      <div class="grid stats">
+        <div class="card"><div class="statlabel">ML service</div><div class="statnum">Offline</div><div class="trend">Connect FastAPI to enable</div></div>
+        <div class="card"><div class="statlabel">Local AI (Ollama)</div><div class="statnum">Offline</div><div class="trend">Endpoint not configured</div></div>
+        <div class="card"><div class="statlabel">Controller</div><div class="statnum">Offline</div><div class="trend">No hardware commands sent</div></div>
+        <div class="card"><div class="statlabel">Servo channels</div><div class="statnum">5</div><div class="trend">Prototype channels · simulated</div></div>
+      </div>
+      <div class="grid two">
+        <div class="card">
+          <div class="cardhead"><h2>Development roadmap</h2><span class="status demo">In progress</span></div>
+          <div class="kv"><span>1. Dashboard UI foundation</span><span class="status ok">Ready to edit</span></div>
+          <div class="kv"><span>2. FastAPI + ML model</span><span class="status">Pending</span></div>
+          <div class="kv"><span>3. Ollama local AI</span><span class="status">Pending</span></div>
+          <div class="kv"><span>4. Single-servo bench test</span><span class="status">Pending</span></div>
+          <div class="kv"><span>5. Five-servo integration</span><span class="status">Pending</span></div>
+        </div>
+        <div class="card">
+          <div class="cardhead"><h2>System architecture</h2><span class="status">Planned</span></div>
+          <div class="devicepanel"><div class="deviceicon">▤</div><div><b>Frontend dashboard</b><div class="muted small">Forms, charts and controls</div></div></div>
+          <div style="text-align:center;color:#68809d;padding:5px">↓ HTTP API</div>
+          <div class="devicepanel"><div class="deviceicon">⚙</div><div><b>FastAPI backend</b><div class="muted small">Validation, ML and device routing</div></div></div>
+          <div style="text-align:center;color:#68809d;padding:5px">↓ validated commands</div>
+          <div class="devicepanel"><div class="deviceicon">⌁</div><div><b>Microcontroller + servos</b><div class="muted small">Physical movement after bench testing</div></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="page-assessment">
+      <div class="notice"><strong>Demo only:</strong> use fictional values for interface testing. These fields and scores are not a validated clinical assessment.</div>
+      <div class="card">
+        <div class="cardhead"><h2>Functional assessment inputs</h2><span class="status demo">Not a clinical form</span></div>
+        <form id="assessmentForm">
+          <div class="formgrid">
+            <div class="field"><label for="patientCode">Demo record ID</label><input id="patientCode" value="DEMO-001" maxlength="32"></div>
+            <div class="field"><label for="affectedSide">Affected side</label><select id="affectedSide"><option>Right</option><option>Left</option><option>Both</option><option>Not specified</option></select></div>
+            <div class="field"><label for="fingerFlex">Finger flexion ability (demo score 0–4)</label><input id="fingerFlex" type="number" min="0" max="4" step="1" value="2" required></div>
+            <div class="field"><label for="fingerExt">Finger extension ability (demo score 0–4)</label><input id="fingerExt" type="number" min="0" max="4" step="1" value="2" required></div>
+            <div class="field"><label for="thumbOpp">Thumb opposition (demo score 0–4)</label><input id="thumbOpp" type="number" min="0" max="4" step="1" value="1" required></div>
+            <div class="field"><label for="coordination">Movement control (demo score 0–4)</label><input id="coordination" type="number" min="0" max="4" step="1" value="2" required></div>
+            <div class="field"><label for="pain">Pain score (demo scale 0–10)</label><input id="pain" type="number" min="0" max="10" step="1" value="0" required></div>
+            <div class="field"><label for="clearance">Clinician clearance (demo flag)</label><select id="clearance"><option value="false">Not confirmed</option><option value="true">Confirmed for supervised evaluation</option></select></div>
+          </div>
+          <div class="form-actions"><button class="btn primary" type="submit">Prepare demo payload</button><button class="btn ghost" type="reset">Reset form</button></div>
+        </form>
+        <div class="resultbox" id="assessmentResult" aria-live="polite"><h3>No payload prepared</h3><p>Submit the form to preview a structured input object. It will not make a real medical recommendation.</p></div>
+      </div>
+    </section>
+
+    <section class="page" id="page-recommendations">
+      <div class="notice"><strong>Model not connected:</strong> the trained Random Forest must be served by FastAPI before real predictions can be requested. Synthetic-demo model output is not clinically validated.</div>
+      <div class="grid two">
+        <div class="card"><div class="cardhead"><h2>Prediction request</h2><span class="status">API pending</span></div><p class="muted">This page will send validated features to the backend endpoint configured in Settings.</p><div class="kv"><span>Expected endpoint</span><code>POST /predict</code></div><div class="kv"><span>Model type</span><span>Random Forest classifier</span></div><div class="kv"><span>Demo test accuracy</span><span>92% (synthetic data only)</span></div><button class="btn primary" id="tryPredictBtn" style="margin-top:16px">Test API connection</button></div>
+        <div class="card"><div class="cardhead"><h2>Recommendation result</h2><span class="status demo">Waiting</span></div><div class="resultbox" id="predictionResult"><h3>No prediction available</h3><p>Connect the backend and send an assessment payload to display its response here.</p></div></div>
+      </div>
+    </section>
+
+    <section class="page" id="page-assistant">
+      <div class="notice"><strong>Local AI placeholder:</strong> chat replies are simulated in this file. Ollama is not called, and no data is sent anywhere.</div>
+      <div class="grid two">
+        <div class="card"><div class="cardhead"><h2>RehabFlex assistant</h2><span class="status demo">Simulation</span></div><div class="chatbox" id="chatbox" aria-live="polite"><div class="msg ai">Hi! I’m the dashboard assistant placeholder. Once connected, this panel can send requests to your local Ollama service through FastAPI.</div></div><form id="chatForm" class="chatinput"><input id="chatInput" placeholder="Ask about the dashboard..." maxlength="400" aria-label="Message"><button class="btn primary" type="submit">Send</button></form></div>
+        <div class="card"><div class="cardhead"><h2>Planned integration</h2></div><div class="kv"><span>Local runtime</span><span>Ollama</span></div><div class="kv"><span>Backend route</span><code>POST /ai/chat</code></div><div class="kv"><span>Example base URL</span><code>127.0.0.1:11434</code></div><p class="muted small" style="margin-top:14px">The backend should keep model configuration server-side, validate requests, and avoid sending identifiable patient data to an external service.</p></div>
+      </div>
+    </section>
+
+    <section class="page" id="page-control">
+      <div class="notice"><strong>Safety lock:</strong> this standalone page only simulates servo values. It does not send commands to a controller. Do not connect a patient or glove mechanism until power, limits, force and emergency-stop behavior are bench-tested.</div>
+      <div class="grid two">
+        <div class="card"><div class="cardhead"><h2>Five-channel servo panel</h2><span class="status demo">Simulation only</span></div><div id="servoList"></div><div class="form-actions"><button class="btn primary" id="simulateMove">Apply demo positions</button><button class="btn danger" id="stopServos">Stop simulation</button></div><p class="muted small" id="servoStatus" aria-live="polite">No hardware command has been sent.</p></div>
+        <div class="card"><div class="cardhead"><h2>Device connection</h2><span class="status">Offline</span></div><div class="kv"><span>Controller type</span><span>To be confirmed</span></div><div class="kv"><span>Controller URL</span><span>Not configured</span></div><div class="kv"><span>Command mode</span><span>Manual / validated API</span></div><div class="kv"><span>Feedback sensor</span><span>Not confirmed</span></div><p class="muted small" style="margin-top:14px">An acknowledged command does not prove the physical servo reached the requested angle. Position feedback requires appropriate sensing.</p><button class="btn ghost" data-goto="settings">Configure connection</button></div>
+      </div>
+    </section>
+
+    <section class="page" id="page-progress">
+      <div class="notice"><strong>Illustrative data only:</strong> no patient session history is stored in this prototype. Real progress tracking needs measured, timestamped sessions and validated metrics.</div>
+      <div class="grid stats">
+        <div class="card"><div class="statlabel">Recorded sessions</div><div class="statnum">—</div><div class="muted small">No database connected</div></div>
+        <div class="card"><div class="statlabel">Range of motion</div><div class="statnum">—</div><div class="muted small">Sensor data not connected</div></div>
+        <div class="card"><div class="statlabel">Repetitions</div><div class="statnum">—</div><div class="muted small">Session tracking pending</div></div>
+        <div class="card"><div class="statlabel">Movement consistency</div><div class="statnum">—</div><div class="muted small">Metric not implemented</div></div>
+      </div>
+      <div class="card"><div class="cardhead"><h2>Progress chart placeholder</h2><span class="status">No data</span></div><svg class="linechart" viewBox="0 0 600 160" role="img" aria-label="Empty chart with no session data"><g stroke="#273650" stroke-width="1"><path d="M30 20H585 M30 55H585 M30 90H585 M30 125H585"/></g><text x="300" y="82" text-anchor="middle" fill="#8192ad" font-size="14">Connect session data to show progress</text></svg><div class="chartlabels"><span>Session history</span><span>Awaiting real measurements</span></div></div>
+    </section>
+
+    <section class="page" id="page-settings">
+      <div class="notice"><strong>Connection settings:</strong> endpoint values are editable placeholders. The page will only test a health endpoint when you click Check API; it will not send servo commands.</div>
+      <div class="grid two">
+        <div class="card"><div class="cardhead"><h2>Backend API</h2><span class="status" id="apiStatus">Not checked</span></div><form id="settingsForm"><div class="field"><label for="apiBase">FastAPI base URL</label><input id="apiBase" type="url" value="http://127.0.0.1:8000" required></div><div class="field" style="margin-top:13px"><label for="predictPath">Prediction route</label><input id="predictPath" value="/predict" required></div><div class="field" style="margin-top:13px"><label for="aiPath">Local AI route (backend)</label><input id="aiPath" value="/ai/chat" required></div><div class="field" style="margin-top:13px"><label for="healthPath">Health route</label><input id="healthPath" value="/health" required></div><div class="form-actions"><button class="btn primary" type="submit">Save settings</button><button class="btn ghost" type="button" id="settingsCheck">Check health endpoint</button></div></form><p id="settingsMessage" class="muted small" aria-live="polite">Settings are stored only in this page's current memory and reset on refresh.</p></div>
+        <div class="card"><div class="cardhead"><h2>Integration checklist</h2></div><div class="kv"><span>ML model artifact</span><span>Pending</span></div><div class="kv"><span>FastAPI schema /predict</span><span>Pending</span></div><div class="kv"><span>Ollama model name</span><span>To be configured</span></div><div class="kv"><span>Controller firmware route</span><span>To be confirmed</span></div><div class="kv"><span>Database / session storage</span><span>Not selected</span></div><div class="kv"><span>Emergency stop / limits</span><span style="color:var(--amber)">Required before hardware use</span></div></div>
+      </div>
+    </section>
+    <div class="footer">RehabFlex starter UI · replaceable prototype · no clinical use · no real hardware commands</div>
+  </main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(function(){
+  const root=document.getElementById('rehabflex-app');
+  const titles={
+    overview:['System overview','A starter interface for the rehabilitation glove project.'],
+    assessment:['Patient assessment','Preview a structured demo payload from functional inputs.'],
+    recommendations:['ML recommendations','A placeholder for the trained model served through FastAPI.'],
+    assistant:['Local AI assistant','A placeholder for your local Ollama integration.'],
+    control:['Servo control','Five simulated channels; no hardware commands are sent.'],
+    progress:['Progress monitoring','Connect session records and sensor measurements later.'],
+    settings:['Connections & settings','Configure the backend routes when your services are ready.']
+  };
+  const toast=document.getElementById('toast');let toastTimer;
+  function notify(msg){toast.textContent=msg;toast.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.style.display='none',3200);}
+  function showPage(name){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+name));document.querySelectorAll('.nav button[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===name));document.getElementById('page-title').textContent=titles[name][0];document.getElementById('page-subtitle').textContent=titles[name][1];}
+  document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+  document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.goto)));
+  function getBase(){return document.getElementById('apiBase').value.trim().replace(/\/+$/,'');}
+  function getHealth(){let p=document.getElementById('healthPath').value.trim();return p.startsWith('/')?p:'/'+p;}
+  async function checkApi(){
+    const status=document.getElementById('apiStatus');status.textContent='Checking…';
+    try{
+      const res=await fetch(getBase()+getHealth(),{method:'GET',headers:{'Accept':'application/json'}});
+      if(!res.ok)throw new Error('HTTP '+res.status);
+      status.textContent='Reachable';status.className='status ok';notify('Health endpoint responded. Confirm the API schema before integration.');
+    }catch(e){status.textContent='Unreachable';status.className='status demo';notify('API not reachable. Start FastAPI and check the URL/CORS settings.');}
+  }
+  document.getElementById('checkApiBtn').addEventListener('click',checkApi);
+  document.getElementById('settingsCheck').addEventListener('click',checkApi);
+  document.getElementById('settingsForm').addEventListener('submit',e=>{e.preventDefault();document.getElementById('settingsMessage').textContent='Settings applied for this page session.';notify('Endpoint settings applied in this page session.');});
+  document.getElementById('assessmentForm').addEventListener('submit',e=>{
+    e.preventDefault();
+    const nums=['fingerFlex','fingerExt','thumbOpp','coordination'].map(id=>Number(document.getElementById(id).value));
+    const pain=Number(document.getElementById('pain').value);
+    if(nums.some(n=>!Number.isInteger(n)||n<0||n>4)||!Number.isInteger(pain)||pain<0||pain>10){notify('Check the demo score ranges and try again.');return;}
+    const payload={record_id:document.getElementById('patientCode').value.trim()||'DEMO-001',affected_side:document.getElementById('affectedSide').value,finger_flexion_score:nums[0],finger_extension_score:nums[1],thumb_opposition_score:nums[2],movement_control_score:nums[3],pain_score:pain,clinician_clearance_demo:document.getElementById('clearance').value==='true'};
+    document.getElementById('assessmentResult').innerHTML='<h3>Demo payload prepared</h3><pre style="white-space:pre-wrap;overflow-wrap:anywhere;color:#a9eadd;font-size:12px;margin-bottom:0"></pre><p style="margin-top:10px">Not sent to a model. Field names must be matched to the actual training schema before API integration.</p>';
+    document.querySelector('#assessmentResult pre').textContent=JSON.stringify(payload,null,2);
+    notify('Demo payload prepared locally.');
+  });
+  document.getElementById('tryPredictBtn').addEventListener('click',checkApi);
+  const chatbox=document.getElementById('chatbox');
+  document.getElementById('chatForm').addEventListener('submit',e=>{
+    e.preventDefault();const input=document.getElementById('chatInput');const msg=input.value.trim();if(!msg)return;
+    const user=document.createElement('div');user.className='msg user';user.textContent=msg;chatbox.appendChild(user);
+    const reply=document.createElement('div');reply.className='msg ai';reply.textContent='This is a UI-only simulation. Once Ollama is connected through FastAPI, this panel will show the local model response. No AI inference happened for this message.';chatbox.appendChild(reply);input.value='';chatbox.scrollTop=chatbox.scrollHeight;
+  });
+  const servoValues=[0,0,0,0,0];
+  const servoList=document.getElementById('servoList');
+  servoValues.forEach((value,i)=>{
+    const row=document.createElement('div');row.className='servo';
+    const label=document.createElement('label');label.htmlFor='servo-'+(i+1);label.textContent='Servo '+(i+1);
+    const slider=document.createElement('input');slider.type='range';slider.min='0';slider.max='180';slider.value=String(value);slider.id='servo-'+(i+1);slider.setAttribute('aria-label','Simulated angle for servo '+(i+1));
+    const degree=document.createElement('div');degree.className='degree';degree.textContent=value+'°';
+    slider.addEventListener('input',()=>{degree.textContent=slider.value+'°';});
+    row.append(label,slider,degree);servoList.appendChild(row);
+  });
+  document.getElementById('simulateMove').addEventListener('click',()=>{
+    const vals=Array.from(servoList.querySelectorAll('input')).map(i=>Number(i.value));
+    document.getElementById('servoStatus').textContent='Simulated positions applied: '+vals.map((v,i)=>'S'+(i+1)+'='+v+'°').join(', ')+'. No hardware command was sent.';
+    notify('Simulation updated. Hardware remains disconnected.');
+  });
+  document.getElementById('stopServos').addEventListener('click',()=>{
+    servoList.querySelectorAll('input').forEach(i=>{i.value='0';i.dispatchEvent(new Event('input'));});
+    document.getElementById('servoStatus').textContent='Simulation reset to 0°. This is not a physical emergency stop.';
+    notify('Simulation reset only. This is not a hardware emergency stop.');
+  });
+})();
+</script>
+</body>
+</html>

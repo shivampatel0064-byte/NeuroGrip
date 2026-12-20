@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Good day, Dr. {{ user.last_name|default:user.username }}{% endblock %}
+{% block page_sub %}Here's an overview of your patients today.{% endblock %}
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3"><div class="panel stat"><div class="ico"><i class="bi bi-people"></i></div><div><div class="num">{{ total_patients }}</div><div class="lbl">Total patients</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="panel stat"><div class="ico green"><i class="bi bi-activity"></i></div><div><div class="num">{{ active_sessions }}</div><div class="lbl">Active sessions</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="panel stat"><div class="ico"><i class="bi bi-check2-square"></i></div><div><div class="num">{{ completed_today }}</div><div class="lbl">Completed today</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="panel stat"><div class="ico purple"><i class="bi bi-calendar-event"></i></div><div><div class="num">{{ upcoming_count }}</div><div class="lbl">Upcoming appointments</div></div></div></div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-7"><div class="panel">
+    <div class="d-flex justify-content-between"><h6>Recent patients</h6><a class="small" href="{% url 'therapist_patients' %}">View all</a></div>
+    {% for r in recent_rows %}
+    <a class="list-line text-decoration-none text-reset" href="{% url 'patient_detail' r.patient.pk %}">
+      <div class="avatar">{{ r.patient.user.initials }}</div>
+      <div><div class="fw-semibold">{{ r.patient.user.display_name }}</div><div class="text-muted small">{{ r.patient.diagnosis|default:"–" }}</div></div>
+      <div class="ms-auto">{% include "partials/_patient_status.html" with alerts=r.alerts has_plan=r.has_plan %}</div>
+    </a>
+    {% empty %}<div class="text-muted">No patients assigned to you yet.</div>{% endfor %}
+  </div></div>
+  <div class="col-lg-5"><div class="panel">
+    <h6>Today's schedule</h6>
+    {% for a in schedule %}
+    <div class="list-line"><span class="fw-semibold" style="min-width:68px">{{ a.scheduled_at|time:"g:i A" }}</span>
+      <span>{{ a.patient.user.display_name }}</span><span class="ms-auto text-muted small">{{ a.title }}</span></div>
+    {% empty %}<div class="text-muted">No appointments today.</div>{% endfor %}
+  </div></div>
+</div>
+{% endblock %}

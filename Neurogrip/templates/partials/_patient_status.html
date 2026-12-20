@@ -1,0 +1,1 @@
+{% if alerts %}{% for a in alerts %}<span class="pill red me-1">{{ a }}</span>{% endfor %}{% elif has_plan %}<span class="pill green">In progress</span>{% else %}<span class="pill gray">No active plan</span>{% endif %}

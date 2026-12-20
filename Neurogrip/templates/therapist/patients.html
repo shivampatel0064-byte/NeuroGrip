@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Patients{% endblock %}
+{% block page_title %}Patients{% endblock %}
+{% block page_sub %}Everyone assigned to you, with alerts first.{% endblock %}
+{% block content %}
+<form method="get" class="search mb-3" style="max-width:380px"><i class="bi bi-search"></i>
+  <input class="form-control" name="q" value="{{ q }}" placeholder="Search by name…"></form>
+<div class="panel"><table class="table table-x table-hover">
+  <thead><tr><th>Patient</th><th>Diagnosis</th><th>Hand</th><th>Last session</th><th>7-day adherence</th><th>Status</th><th></th></tr></thead>
+  <tbody>{% for r in rows %}
+    <tr><td><div class="d-flex align-items-center gap-2"><div class="avatar" style="width:32px;height:32px">{{ r.patient.user.initials }}</div>
+        <div>{{ r.patient.user.display_name }}<div class="text-muted" style="font-size:.74rem">{{ r.patient.code }}</div></div></div></td>
+      <td>{{ r.patient.diagnosis|default:"–" }}</td><td>{{ r.patient.get_affected_hand_display }}</td>
+      <td>{% if r.last %}{{ r.last.started_at|date:"d M H:i" }}{% else %}–{% endif %}</td>
+      <td style="min-width:140px"><div class="progress" style="height:8px;background:#1b2c52"><div class="progress-bar" style="width:{{ r.adherence }}%"></div></div><span class="small text-muted">{{ r.adherence }}%</span></td>
+      <td>{% include "partials/_patient_status.html" with alerts=r.alerts has_plan=r.has_plan %}</td>
+      <td><a class="btn btn-sm btn-outline-light" href="{% url 'patient_detail' r.patient.pk %}">Open</a></td></tr>
+  {% empty %}<tr><td colspan="7" class="text-muted">No patients found. Ask an admin to assign patients to you.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

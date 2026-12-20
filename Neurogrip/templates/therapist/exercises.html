@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Exercise library{% endblock %}
+{% block page_title %}Exercise plans{% endblock %}
+{% block page_sub %}Build the library you assign from.{% endblock %}
+{% block top_actions %}<a class="btn btn-primary btn-sm" href="{% url 'exercise_create' %}"><i class="bi bi-plus-lg"></i> Add exercise</a>{% endblock %}
+{% block content %}
+<div class="tabs-x">
+  <a href="{% url 'therapist_plans' %}">Assigned plans</a>
+  <a class="active" href="{% url 'exercise_library' %}">Exercise library</a>
+</div>
+
+{% for e in exercises %}
+<div class="ex-row">
+  {% include "partials/_ex_thumb.html" with e=e %}
+  <div class="grow">
+    <div class="name">{{ e.name }}{% if not e.is_active %} <span class="pill gray ms-2">Inactive</span>{% endif %}</div>
+    <div class="meta">
+      {{ e.get_category_display }}
+      {% if e.get_difficulty_display %} · {{ e.get_difficulty_display }}{% endif %}
+      {% if e.get_target_area_display %} · {{ e.get_target_area_display }}{% endif %}
+      {% if e.duration_seconds %} · {{ e.duration_seconds }} s{% endif %}
+      · {{ e.sets }} sets × {{ e.target_reps }} reps
+    </div>
+    {% if e.description %}<div class="meta">{{ e.description|truncatechars:140 }}</div>{% endif %}
+  </div>
+</div>
+{% empty %}
+<div class="panel text-muted">No exercises yet. Add the first one.</div>
+{% endfor %}
+{% endblock %}

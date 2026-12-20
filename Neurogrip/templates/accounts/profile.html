@@ -1,0 +1,263 @@
+{% extends "base.html" %}
+
+{% block title %}Profile{% endblock %}
+{% block page_title %}{% endblock %}
+{% block page_sub %}{% endblock %}
+
+{% block content %}
+
+<!-- Profile Banner -->
+<section class="profile-banner mb-4">
+  <i class="bi bi-person banner-icon"></i>
+  <div>
+    <h2>Profile</h2>
+    <p>Manage your account details and security settings.</p>
+  </div>
+  <i class="bi bi-hand-index-thumb banner-art"></i>
+</section>
+
+<div class="row g-4 align-items-start">
+
+  <!-- LEFT COLUMN: Personal Profile -->
+  <div class="col-12 col-lg-6">
+    <div class="panel h-100">
+
+      <!-- Profile Header -->
+      <div class="d-flex align-items-center gap-3 gap-md-4 pb-4 line-bottom">
+        <div class="avatar xl flex-shrink-0">
+          {{ user.initials }}
+        </div>
+
+        <div class="min-w-0">
+          <div class="d-flex align-items-center flex-wrap gap-2">
+            <h3 class="mb-0 fw-bold">
+              {{ user.display_name }}
+            </h3>
+
+            <span class="role-badge">
+              {{ user.role_title }}
+            </span>
+          </div>
+
+          <div class="text-muted mt-2 text-break">
+            {{ user.email|default:"No email added" }}
+          </div>
+        </div>
+      </div>
+
+      <!-- Edit Profile Form -->
+      {% if edit %}
+      <form method="post" class="pt-4">
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <div class="d-flex flex-wrap gap-2 mt-3">
+          <button type="submit" class="btn btn-primary px-4">
+            <i class="bi bi-check-lg me-1"></i>
+            Save changes
+          </button>
+
+          <a href="{% url 'profile' %}" class="btn btn-outline-light">
+            Cancel
+          </a>
+        </div>
+      </form>
+
+      {% else %}
+
+      <!-- Personal Information -->
+      <div class="profile-info-list py-3">
+
+        <div class="info-row">
+          <i class="bi bi-person info-icon"></i>
+          <div class="info-content">
+            <div class="info-label">First name</div>
+            <div class="info-value">
+              {{ user.first_name|default:"–" }}
+            </div>
+          </div>
+        </div>
+
+        <div class="info-row">
+          <i class="bi bi-person info-icon"></i>
+          <div class="info-content">
+            <div class="info-label">Last name</div>
+            <div class="info-value">
+              {{ user.last_name|default:"–" }}
+            </div>
+          </div>
+        </div>
+
+        <div class="info-row">
+          <i class="bi bi-envelope info-icon"></i>
+          <div class="info-content">
+            <div class="info-label">Email address</div>
+            <div class="info-value text-break">
+              {{ user.email|default:"–" }}
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="pt-3">
+        <a class="btn btn-primary px-4" href="{% url 'profile' %}?edit=1">
+          <i class="bi bi-pencil me-1"></i>
+          Edit profile
+        </a>
+      </div>
+
+      {% endif %}
+
+    </div>
+  </div>
+
+
+  <!-- RIGHT COLUMN -->
+  <div class="col-12 col-lg-6">
+
+    <!-- Security Panel -->
+    <div class="panel mb-4">
+
+      <div class="section-head">
+        <i class="bi bi-shield-check"></i>
+        <div>
+          <h5>Security</h5>
+          <p>Keep your account safe with a strong password.</p>
+        </div>
+      </div>
+
+      <div class="inset-row">
+        <i class="bi bi-lock info-icon"></i>
+
+        <div>
+          <div class="info-label">Password</div>
+          <div class="info-value">•••••••••</div>
+        </div>
+
+        <a class="btn btn-outline-light ms-auto" href="{% url 'password_change' %}">
+          <i class="bi bi-pencil me-1"></i>
+          Change password
+        </a>
+      </div>
+
+    </div>
+
+
+    <!-- Account Information Panel -->
+    <div class="panel mb-4">
+
+      <div class="section-head">
+        <i class="bi bi-person-vcard"></i>
+        <div>
+          <h5>Account information</h5>
+          <p>Your account details and membership information.</p>
+        </div>
+      </div>
+
+      <div class="row g-4">
+
+        <div class="col-12 col-sm-6">
+          <div class="info-row">
+            <i class="bi bi-person info-icon"></i>
+            <div>
+              <div class="info-label">Account type</div>
+              <div class="info-value">
+                {{ user.role_title }}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12 col-sm-6">
+          <div class="info-row">
+            <i class="bi bi-shield-check info-icon"></i>
+            <div>
+              <div class="info-label">Role</div>
+              <div class="info-value">
+                {{ user.access_label }}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12 col-sm-6">
+          <div class="info-row">
+            <i class="bi bi-fingerprint info-icon"></i>
+            <div>
+              <div class="info-label">User ID</div>
+              <div class="info-value text-break">
+                #{{ user.pk|stringformat:"03d" }}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12 col-sm-6">
+          <div class="info-row">
+            <i class="bi bi-calendar3 info-icon"></i>
+            <div>
+              <div class="info-label">Member since</div>
+              <div class="info-value">
+                {{ user.date_joined|date:"M d, Y" }}
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+
+    <!-- Treatment Details: Patients Only -->
+    {% if patient %}
+    <div class="panel">
+
+      <div class="section-head">
+        <i class="bi bi-clipboard2-pulse"></i>
+        <div>
+          <h5>Treatment details</h5>
+          <p>Your patient and treatment information.</p>
+        </div>
+      </div>
+
+      <div class="row g-4">
+
+        <div class="col-12 col-sm-6">
+          <div class="info-label">Patient ID</div>
+          <div class="info-value">
+            {{ patient.code|default:"–" }}
+          </div>
+        </div>
+
+        <div class="col-12 col-sm-6">
+          <div class="info-label">Therapist</div>
+          <div class="info-value">
+            {{ patient.therapist.display_name|default:"Not assigned" }}
+          </div>
+        </div>
+
+        <div class="col-12 col-sm-6">
+          <div class="info-label">Affected hand</div>
+          <div class="info-value">
+            {{ patient.get_affected_hand_display|default:"–" }}
+          </div>
+        </div>
+
+        <div class="col-12 col-sm-6">
+          <div class="info-label">Diagnosis</div>
+          <div class="info-value">
+            {{ patient.diagnosis|default:"–" }}
+          </div>
+        </div>
+
+      </div>
+    </div>
+    {% endif %}
+
+  </div>
+
+</div>
+
+{% endblock %}

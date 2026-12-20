@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+
+{% block title %}Add exercise{% endblock %}
+{% block page_title %}{% endblock %}
+{% block page_sub %}{% endblock %}
+
+{% block content %}
+<form method="post" enctype="multipart/form-data" class="ex-form-card" novalidate>
+  {% csrf_token %}
+
+  <!-- Header -->
+  <header class="ex-form-head">
+    <div class="ex-form-icon">
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>
+      </svg>
+    </div>
+    <div>
+      <h2>Add Exercise</h2>
+      <p>Create a new exercise for your patients. Fill in the details below.</p>
+    </div>
+  </header>
+
+  <!-- Body -->
+  <div class="ex-form-body">
+    {{ form.non_field_errors }}
+    <div class="row g-4">
+
+      <!-- Left column: fields -->
+      <div class="col-lg-7">
+
+        <div class="mb-4">
+          <label for="{{ form.name.id_for_label }}" class="form-label">Exercise name <span class="req">*</span></label>
+          {{ form.name }}
+          {{ form.name.errors }}
+        </div>
+
+        <div class="mb-4">
+          <label for="{{ form.category.id_for_label }}" class="form-label">Category <span class="req">*</span></label>
+          <div class="icon-field"><i class="bi bi-tag-fill"></i>{{ form.category }}</div>
+          {{ form.category.errors }}
+        </div>
+
+        <div class="mb-4">
+          <label for="{{ form.description.id_for_label }}" class="form-label">Description</label>
+          {{ form.description }}
+          <div class="text-end text-muted small mt-1" id="descCount">0/500</div>
+          {{ form.description.errors }}
+        </div>
+
+        <div class="row g-3 mb-4">
+          <div class="col-md-6">
+            <label for="{{ form.difficulty.id_for_label }}" class="form-label">Difficulty level</label>
+            <div class="icon-field"><i class="bi bi-bar-chart-fill"></i>{{ form.difficulty }}</div>
+            {{ form.difficulty.errors }}
+          </div>
+          <div class="col-md-6">
+            <label for="{{ form.duration_seconds.id_for_label }}" class="form-label">Duration (seconds)</label>
+            <div class="icon-field"><i class="bi bi-clock"></i>{{ form.duration_seconds }}</div>
+            {{ form.duration_seconds.errors }}
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <label for="{{ form.target_area.id_for_label }}" class="form-label">Target area</label>
+          <div class="icon-field"><i class="bi bi-hand-index-thumb"></i>{{ form.target_area }}</div>
+          {{ form.target_area.errors }}
+        </div>
+
+        <div class="row g-3 mb-4">
+          <div class="col-6">
+            <label for="{{ form.sets.id_for_label }}" class="form-label">Sets</label>
+            {{ form.sets }}
+            {{ form.sets.errors }}
+          </div>
+          <div class="col-6">
+            <label for="{{ form.target_reps.id_for_label }}" class="form-label">Reps per set</label>
+            {{ form.target_reps }}
+            {{ form.target_reps.errors }}
+          </div>
+        </div>
+
+        <div class="switch-row">
+          {{ form.is_active }}
+          <label for="{{ form.is_active.id_for_label }}">
+            <div class="fw-semibold">Active</div>
+            <div class="text-muted small">Make this exercise available for assignment.</div>
+          </label>
+        </div>
+
+      </div>
+
+      <!-- Right column: tips, upload, preview -->
+      <div class="col-lg-5">
+
+        <div class="tips-box mb-4">
+          <h6><i class="bi bi-list-ul me-2"></i>Instructions</h6>
+          <ol>
+            <li>Explain how to perform the exercise.</li>
+            <li>Add any important tips or safety notes.</li>
+            <li>Keep the instructions clear and concise.</li>
+          </ol>
+        </div>
+
+        <div class="form-label mb-2"><i class="bi bi-image me-2"></i>Exercise image <span class="text-muted fw-normal">(optional)</span></div>
+        {{ form.image }}
+        <label for="{{ form.image.id_for_label }}" id="dropzone" class="dropzone">
+          <i class="bi bi-cloud-arrow-up"></i>
+          <div class="fw-semibold mt-2">Click to upload an image</div>
+          <div class="text-muted small">or drag and drop</div>
+          <div class="text-muted small">PNG, JPG or GIF (max 5MB)</div>
+          <div id="fileName" class="small mt-2 text-info"></div>
+        </label>
+        <div id="imgError" class="text-danger small mt-1"></div>
+        {{ form.image.errors }}
+
+        <div class="preview-box mt-4">
+          <div class="preview-thumb">
+            <img id="previewImg" class="d-none" alt="Preview">
+            <i id="previewPlaceholder" class="bi bi-image"></i>
+          </div>
+          <div>
+            <div class="fw-semibold mb-1" style="color:#9dbcff">Preview</div>
+            <div class="text-muted small">An image will help patients understand how to perform the exercise correctly.</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="ex-form-foot">
+    <a href="{% url 'exercise_library' %}" class="btn btn-outline-light px-4">Cancel</a>
+    <button type="submit" class="btn btn-primary px-4">Save Exercise</button>
+  </footer>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  // description counter
+  const desc = document.getElementById("{{ form.description.id_for_label }}");
+  const count = document.getElementById("descCount");
+  const updateCount = () => { count.textContent = desc.value.length + "/500"; };
+  desc.addEventListener("input", updateCount); updateCount();
+
+  // image upload: click, drag & drop, preview, client-side checks
+  const input = document.getElementById("{{ form.image.id_for_label }}");
+  const zone = document.getElementById("dropzone");
+  const img = document.getElementById("previewImg");
+  const holder = document.getElementById("previewPlaceholder");
+  const err = document.getElementById("imgError");
+  const nameEl = document.getElementById("fileName");
+  const MAX = 5 * 1024 * 1024, OK = ["image/png", "image/jpeg", "image/gif"];
+
+  function show(file) {
+    err.textContent = ""; nameEl.textContent = "";
+    if (!file) { img.classList.add("d-none"); holder.classList.remove("d-none"); return; }
+    if (!OK.includes(file.type)) { err.textContent = "Use a PNG, JPG or GIF image."; input.value = ""; return; }
+    if (file.size > MAX) { err.textContent = "Image must be 5 MB or smaller."; input.value = ""; return; }
+    img.src = URL.createObjectURL(file);
+    img.classList.remove("d-none"); holder.classList.add("d-none");
+    nameEl.textContent = file.name;
+  }
+  input.addEventListener("change", () => show(input.files[0]));
+  ["dragenter", "dragover"].forEach(ev => zone.addEventListener(ev, e => { e.preventDefault(); zone.classList.add("drag"); }));
+  ["dragleave", "drop"].forEach(ev => zone.addEventListener(ev, e => { e.preventDefault(); zone.classList.remove("drag"); }));
+  zone.addEventListener("drop", e => {
+    const f = e.dataTransfer.files[0];
+    if (f) { const dt = new DataTransfer(); dt.items.add(f); input.files = dt.files; show(f); }
+  });
+})();
+</script>
+{% endblock %}

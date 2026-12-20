@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Exercise plans{% endblock %}
+{% block page_title %}Exercise plans{% endblock %}
+{% block page_sub %}Plans you have assigned to your patients.{% endblock %}
+{% block content %}
+<div class="tabs-x"><a class="active" href="{% url 'therapist_plans' %}">Assigned plans</a><a href="{% url 'exercise_library' %}">Exercise library</a></div>
+<div class="panel"><table class="table table-x table-hover">
+  <thead><tr><th>Patient</th><th>Exercises</th><th>Dates</th><th>Status</th><th></th></tr></thead>
+  <tbody>{% for p in plans %}
+    <tr><td>{{ p.patient.user.display_name }}</td>
+      <td>{% for e in p.exercises.all %}{{ e.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+      <td>{{ p.start_date|date:"d M" }}{% if p.end_date %} → {{ p.end_date|date:"d M" }}{% endif %}</td>
+      <td>{% if p.is_active %}<span class="pill green">Active</span>{% else %}<span class="pill gray">Inactive</span>{% endif %}</td>
+      <td><a class="btn btn-sm btn-outline-light" href="{% url 'patient_detail' p.patient.pk %}?tab=plan">Edit</a></td></tr>
+  {% empty %}<tr><td colspan="5" class="text-muted">No plans yet. Open a patient to create one.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

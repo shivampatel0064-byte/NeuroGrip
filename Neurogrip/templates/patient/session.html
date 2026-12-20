@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Session{% endblock %}
+{% block page_title %}{{ session.exercise }}{% endblock %}
+{% block page_sub %}{{ session.exercise.sets }} sets • {{ session.exercise.target_reps }} reps{% if session.exercise.description %} · {{ session.exercise.description }}{% endif %}{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-8"><div class="panel">
+    <h6>Live glove data <span id="liveStatus" class="pill gray ms-2">waiting…</span></h6>
+    <canvas id="liveChart" height="150"></canvas>
+    <div class="small text-muted mt-3">Start the glove (or the simulator) to see data stream in. Session id: <code>{{ session.pk }}</code></div>
+  </div></div>
+  <div class="col-lg-4">
+    {% if not session.ended_at %}
+    <div class="panel mb-3">
+      <h6>Glove exercise controller</h6>
+      {% if hardware_authorized %}
+        <p class="small text-muted">This exercise belongs to an active therapist-assigned plan. The demo controller moves all five servos through configurable open/close targets (82°/98° by default). The command manager accepts 0°–180° prototype targets. It is not a clinical treatment protocol.</p>
+        <div class="d-grid gap-2">
+          <button id="run-assisted-cycle" type="button" class="btn btn-primary">Run one assisted cycle</button>
+          <button id="session-emergency-stop" type="button" class="btn btn-outline-danger">Emergency Stop</button>
+        </div>
+        <div id="exercise-control-status" class="small text-muted mt-2" role="status">Ready. Run only with the glove off-hand during bench testing.</div>
+      {% else %}
+        <div class="alert alert-warning small mb-0">Servo movement is locked because this session is not linked to an active therapist-assigned plan. Ask your therapist to review and assign the plan first.</div>
+      {% endif %}
+    </div>
+    <div class="panel">
+      <h6>Finish session</h6>
+      <form method="post">{% csrf_token %}
+        {{ form.non_field_errors }}
+        <div class="mb-3"><label class="form-label">Reps completed</label>
+          <input type="number" min="0" name="reps_completed" class="form-control" value="{{ form.reps_completed.value|default:0 }}"></div>
+        <div class="mb-3"><label class="form-label">Pain (0–10)</label>
+          <input type="number" min="0" max="10" name="pain_score" class="form-control" required value="{{ form.pain_score.value|default_if_none:'' }}">
+          <div class="text-danger small">{{ form.pain_score.errors }}</div></div>
+        <div class="mb-3"><label class="form-label">Notes</label>
+          <textarea name="notes" rows="2" class="form-control">{{ form.notes.value|default:"" }}</textarea></div>
+        <button class="btn btn-primary w-100">Save &amp; finish</button>
+      </form>
+      <form method="post" action="{% url 'session_cancel' session.pk %}" class="mt-2" onsubmit="return confirm('Discard this session?')">{% csrf_token %}
+        <button class="btn btn-outline-light btn-sm w-100">Discard session</button></form>
+    </div>
+    {% else %}<div class="alert alert-success">Session finished.</div>{% endif %}
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const P = window.PALETTE;
+const chart = new Chart(document.getElementById("liveChart"), {
+  type: "line",
+  data: { labels: [], datasets: [
+    { label: "Angle (°)", data: [], yAxisID: "y", borderColor: P.blue, pointRadius: 0, tension: .3 },
+    { label: "Force (N)", data: [], yAxisID: "y1", borderColor: P.green, pointRadius: 0, tension: .3 },
+    { label: "EMG", data: [], yAxisID: "y2", borderColor: P.purple, pointRadius: 0, tension: .3, hidden: true } ] },
+  options: { animation: false, scales: { y: { position: "left" }, y1: { position: "right", grid: { drawOnChartArea: false } }, y2: { display: false } } }
+});
+async function poll() {
+  try {
+    const j = await (await fetch("{% url 'api_session_readings' session.pk %}")).json();
+    chart.data.labels = j.readings.map(x => x.t);
+    chart.data.datasets[0].data = j.readings.map(x => x.angle);
+    chart.data.datasets[1].data = j.readings.map(x => x.force);
+    chart.data.datasets[2].data = j.readings.map(x => x.emg);
+    chart.update();
+    const s = document.getElementById("liveStatus");
+    s.textContent = j.readings.length ? "receiving" : "waiting…";
+    s.className = "pill ms-2 " + (j.readings.length ? "green" : "gray");
+  } catch (e) {}
+}
+{% if not session.ended_at %}poll(); setInterval(poll, 2000);{% else %}poll();{% endif %}
+{% if not session.ended_at and hardware_authorized %}
+const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]')?.value || '';
+async function exerciseStep(step) {
+  const response = await fetch("{% url 'api_session_exercise_step' session.pk %}", {
+    method: 'POST', credentials: 'same-origin',
+    headers: {'Content-Type': 'application/json', 'X-CSRFToken': csrfToken},
+    body: JSON.stringify({step, speed: 80})
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
+  return data;
+}
+const cycleButton = document.getElementById('run-assisted-cycle');
+const stopButton = document.getElementById('session-emergency-stop');
+const controlStatus = document.getElementById('exercise-control-status');
+cycleButton?.addEventListener('click', async () => {
+  cycleButton.disabled = true;
+  try {
+    controlStatus.textContent = 'Opening hand…';
+    await exerciseStep('open');
+    await new Promise(resolve => setTimeout(resolve, 350));
+    controlStatus.textContent = 'Closing hand…';
+    await exerciseStep('close');
+    controlStatus.textContent = 'One demo cycle completed.';
+  } catch (error) {
+    controlStatus.textContent = 'Movement stopped: ' + error.message;
+  } finally { cycleButton.disabled = false; }
+});
+stopButton?.addEventListener('click', async () => {
+  stopButton.disabled = true;
+  try {
+    const response = await fetch("{% url 'api_session_emergency_stop' session.pk %}", {
+      method: 'POST', credentials: 'same-origin',
+      headers: {'X-CSRFToken': csrfToken}
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
+    controlStatus.textContent = 'Emergency stop active. A therapist must reset it after checking the mechanism.';
+  } catch (error) { controlStatus.textContent = 'Stop request failed: ' + error.message; }
+  finally { stopButton.disabled = false; }
+});
+{% endif %}
+</script>
+{% endblock %}

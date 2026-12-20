@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block page_title %}Reports{% endblock %}
+{% block page_sub %}Usage across the whole system.{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-7"><div class="panel"><h6>Completed sessions, last 14 days <span class="text-muted fw-normal">({{ total }} total)</span></h6>
+    <canvas id="usageChart" height="150"></canvas></div></div>
+  <div class="col-lg-5"><div class="panel"><h6>Therapist caseload</h6>
+    <table class="table table-x"><thead><tr><th>Therapist</th><th>Patients</th><th>Avg adherence</th></tr></thead>
+      <tbody>{% for r in rows %}<tr><td>{{ r.t.display_name }}</td><td>{{ r.patients }}</td><td>{{ r.adherence }}%</td></tr>
+      {% empty %}<tr><td colspan="3" class="text-muted">No therapists yet.</td></tr>{% endfor %}</tbody></table></div></div>
+</div>
+{{ chart|json_script:"usage-data" }}
+{% endblock %}
+{% block scripts %}
+<script>
+const d = JSON.parse(document.getElementById("usage-data").textContent);
+new Chart(document.getElementById("usageChart"), {
+  type: "bar", data: { labels: d.labels, datasets: [{ label: "Sessions", data: d.values, backgroundColor: PALETTE.blue, borderRadius: 5 }] },
+  options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+});
+</script>
+{% endblock %}

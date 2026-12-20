@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Appointments{% endblock %}
+{% block page_title %}Appointments{% endblock %}
+{% block page_sub %}Your upcoming and past visits.{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-6"><div class="panel"><h6>Upcoming</h6>
+    {% for a in upcoming %}
+    <div class="list-line"><div class="stat"><div class="ico"><i class="bi bi-calendar-event"></i></div></div>
+      <div><div class="fw-semibold">{{ a.title }}</div><div class="text-muted small">{{ a.therapist.display_name }}</div></div>
+      <div class="ms-auto text-end"><div>{{ a.scheduled_at|date:"M d, Y" }}</div><div class="text-muted small">{{ a.scheduled_at|time:"g:i A" }}</div></div></div>
+    {% empty %}<div class="text-muted">No upcoming appointments.</div>{% endfor %}</div></div>
+  <div class="col-lg-6"><div class="panel"><h6>Past</h6>
+    {% for a in past %}
+    <div class="list-line"><div><div class="fw-semibold">{{ a.title }}</div><div class="text-muted small">{{ a.therapist.display_name }}</div></div>
+      <div class="ms-auto text-end"><div>{{ a.scheduled_at|date:"M d, Y" }}</div><span class="pill gray">{{ a.get_status_display }}</span></div></div>
+    {% empty %}<div class="text-muted">No past appointments.</div>{% endfor %}</div></div>
+</div>
+{% endblock %}

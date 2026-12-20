@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RehabFlex Dashboard</title>
+<link rel="stylesheet" href="style.css">
+<script src="script.js" defer></script>
+</head>
+<body>
+<div class="app">
+<aside class="side">
+  <div class="brand"><div class="logo">R</div><div class="brandtext"><b>RehabFlex</b><small>Rehabilitation workspace</small></div></div>
+  <div><div class="label">WORKSPACE</div><nav class="nav">
+    <button class="active" data-page="overview">▦ <span>Overview</span></button>
+    <button data-page="assessment">＋ <span>Assessment</span></button>
+    <button data-page="results">✦ <span>AI Results</span></button>
+    <button data-page="progress">↗ <span>Progress</span></button>
+    <button data-page="assistant">◉ <span>AI Assistant</span></button>
+    <button data-page="servo">⚙ <span>Servo Controls</span></button>
+    <button data-page="settings">☷ <span>Settings</span></button>
+  </nav></div>
+  <div class="side-note"><b>Prototype workspace</b><br>Demo only. Not approved for clinical use.</div>
+</aside>
+<main class="main">
+<header class="top"><small>RehabFlex / <b id="pageName">Overview</b></small><div class="pill" id="apiStatus">Checking API…</div></header>
+<div class="content">
+<section class="page active" id="page-overview">
+  <div class="heading"><div><div class="eyebrow">WORKSPACE OVERVIEW</div><h1>Welcome to RehabFlex</h1><p class="sub">Assessment, demo model results, and rehabilitation progress in one place.</p></div><button class="btn" data-go="assessment">＋ Start assessment</button></div>
+  <div class="grid stats">
+    <div class="card"><div class="statlabel">Saved demo assessments</div><div class="statvalue" id="count">0</div><div class="statfoot">Stored in this browser only</div></div>
+    <div class="card"><div class="statlabel">Model connection</div><div class="statvalue" id="modelState">Checking</div><div class="statfoot">FastAPI health check</div></div>
+    <div class="card"><div class="statlabel">Servo hardware</div><div class="statvalue">Demo</div><div class="statfoot">Django Command Manager gateway</div></div>
+  </div>
+  <div class="grid cols">
+    <div class="card callout"><div><div class="eyebrow">GET STARTED</div><h2>Run a new assessment</h2><p class="sub" style="margin:8px 0 16px">Send test scores to your trained model API.</p><button class="btn" data-go="assessment">Open assessment →</button></div><div class="hand">✋</div></div>
+    <div class="card"><h2>Build status</h2><p class="sub" style="margin-bottom:18px">Current project components</p><p>✓ &nbsp; FastAPI prediction endpoint</p><p>✓ &nbsp; White and yellow interface</p><p>✓ &nbsp; Local Ollama assistant integration</p><p>○ &nbsp; Physical hardware integration pending</p></div>
+  </div>
+  <p class="foot">The model was trained on synthetic data. Its output is not clinically validated and must not be used to prescribe exercises or guide patient treatment.</p>
+</section>
+
+<section class="page" id="page-assessment">
+  <div class="heading"><div><div class="eyebrow">PATIENT INPUT</div><h1>Assessment</h1><p class="sub">Enter demo values matching the model's 11 input features.</p></div></div>
+  <div class="notice">Software testing only. Do not enter identifiable patient information. Synthetic-data predictions are not medical advice.</div>
+  <form id="assessmentForm" class="card">
+    <h2>Hand movement assessment</h2><p class="sub">All fields are required by the current API schema.</p>
+    <div class="sectiontitle">Movement scores (0–4)</div>
+    <div class="formgrid">
+      <div class="field"><label for="flexion_score_0_4">Finger flexion</label><input id="flexion_score_0_4" name="flexion_score_0_4" type="number" min="0" max="4" step="1" value="2" required></div>
+      <div class="field"><label for="extension_score_0_4">Finger extension</label><input id="extension_score_0_4" name="extension_score_0_4" type="number" min="0" max="4" step="1" value="2" required></div>
+      <div class="field"><label for="thumb_opposition_score_0_4">Thumb opposition</label><input id="thumb_opposition_score_0_4" name="thumb_opposition_score_0_4" type="number" min="0" max="4" step="1" value="3" required></div>
+      <div class="field"><label for="abduction_score_0_4">Finger abduction</label><input id="abduction_score_0_4" name="abduction_score_0_4" type="number" min="0" max="4" step="1" value="2" required></div>
+      <div class="field"><label for="adduction_score_0_4">Finger adduction</label><input id="adduction_score_0_4" name="adduction_score_0_4" type="number" min="0" max="4" step="1" value="2" required></div>
+      <div class="field"><label for="movement_control_score_0_4">Movement control</label><input id="movement_control_score_0_4" name="movement_control_score_0_4" type="number" min="0" max="4" step="1" value="3" required></div>
+    </div>
+    <div class="sectiontitle">Additional demo inputs</div>
+    <div class="formgrid">
+      <div class="field"><label for="active_rom_degrees_demo_only">Active range of motion (degrees)</label><input id="active_rom_degrees_demo_only" name="active_rom_degrees_demo_only" type="number" min="0" step="any" value="45" required></div>
+      <div class="field"><label for="pain_score_0_10_demo_only">Pain score (0–10)</label><input id="pain_score_0_10_demo_only" name="pain_score_0_10_demo_only" type="number" min="0" max="10" step="1" value="2" required></div>
+      <div class="field"><label for="fatigue_score_0_10_demo_only">Fatigue score (0–10)</label><input id="fatigue_score_0_10_demo_only" name="fatigue_score_0_10_demo_only" type="number" min="0" max="10" step="1" value="3" required></div>
+      <div class="field"><label for="clinician_clearance_demo_flag">Clinician clearance flag</label><select id="clinician_clearance_demo_flag" name="clinician_clearance_demo_flag"><option value="1" selected>1 — Demo cleared</option><option value="0">0 — Not cleared</option></select></div>
+      <div class="field"><label for="contraindication_demo_flag">Contraindication flag</label><select id="contraindication_demo_flag" name="contraindication_demo_flag"><option value="0" selected>0 — None flagged in demo</option><option value="1">1 — Flagged</option></select></div>
+    </div>
+    <div class="actions"><button class="btn" id="submitBtn" type="submit">Run demo prediction</button><button class="btn secondary" type="reset">Reset form</button></div>
+    <p class="sub" id="formMessage" role="status"></p>
+    <div class="result" id="inlineResult"><div class="eyebrow">MODEL OUTPUT · DEMO ONLY</div><div class="sub">Predicted category (not a treatment recommendation)</div><div class="pred" id="inlinePrediction"></div><p class="sub" id="inlineWarning"></p></div>
+  </form>
+</section>
+
+<section class="page" id="page-results">
+  <div class="heading"><div><div class="eyebrow">MODEL OUTPUT</div><h1>AI Results</h1><p class="sub">Latest response from the local FastAPI endpoint.</p></div></div>
+  <div class="empty" id="resultsEmpty">No prediction yet. Run a demo prediction from Assessment.</div>
+  <div id="resultsBody" style="display:none"><div class="card"><div class="eyebrow">PREDICTED CATEGORY · DEMO ONLY</div><div class="pred" id="resultPrediction"></div><p class="sub" id="resultTime"></p><div class="notice" id="resultWarning" style="margin-top:15px;margin-bottom:0"></div></div><div class="card" style="margin-top:15px"><h2>Model class scores</h2><p class="sub">Model probabilities are not clinical confidence or a guarantee of correctness.</p><div class="probs" id="probabilities"></div></div></div>
+</section>
+
+<section class="page" id="page-progress">
+  <div class="heading"><div><div class="eyebrow">RECORDS & ANALYTICS</div><h1>Patient Records</h1><p class="sub">Complete demo assessment records and visual summaries saved in this browser.</p></div><button class="btn secondary" id="clearHistory">Clear history</button></div>
+  <div class="notice">Prototype only: do not enter identifiable patient information. Charts show saved demo inputs, not proof of recovery or clinical outcomes.</div>
+  <div class="grid stats analytics-stats">
+    <div class="card"><div class="statlabel">Saved assessments</div><div class="statvalue" id="recordCount">—</div><div class="statfoot">Browser-local records</div></div>
+    <div class="card"><div class="statlabel">Categories represented</div><div class="statvalue" id="categoryCount">—</div><div class="statfoot">Distinct model outputs</div></div>
+    <div class="card"><div class="statlabel">Records with full inputs</div><div class="statvalue" id="fullRecordCount">—</div><div class="statfoot">All 11 features saved</div></div>
+  </div>
+  <div class="grid analytics-grid">
+    <div class="card"><h2>ROM trend (latest 10 records)</h2><p class="sub">Active range of motion in degrees</p><div id="romChart" class="chart-list"></div></div>
+    <div class="card"><h2>Pain score trend</h2><p class="sub">Demo score, 0–10</p><div id="painChart" class="chart-list"></div></div>
+    <div class="card"><h2>Fatigue score trend</h2><p class="sub">Demo score, 0–10</p><div id="fatigueChart" class="chart-list"></div></div>
+    <div class="card"><h2>Prediction distribution</h2><p class="sub">Count of saved records by category</p><div id="predictionChart" class="chart-list"></div></div>
+  </div>
+  <div class="card records-card">
+    <div class="records-toolbar">
+      <div><h2>All saved records</h2><p class="sub">Select “View details” to inspect all available inputs and class scores.</p></div>
+      <div class="record-filters"><input id="recordSearch" type="search" placeholder="Search time or category" aria-label="Search records"><select id="predictionFilter" aria-label="Filter by predicted category"><option value="">All categories</option></select></div>
+    </div>
+    <div class="tablewrap"><table><thead><tr><th>Time</th><th>Predicted category</th><th>Saved demo inputs</th><th>Details</th></tr></thead><tbody id="historyRows"><tr><td colspan="4">No demo assessments saved yet.</td></tr></tbody></table></div>
+  </div>
+  <div id="recordDetails" class="card record-details" hidden></div>
+  <p class="foot">Records are stored in this browser's localStorage, not in a central database. Older records may not contain all 11 inputs or class probabilities. This is not a medical record or a validated measure of recovery.</p>
+</section>
+
+<section class="page" id="page-assistant">
+  <div class="heading"><div><div class="eyebrow">LOCAL AI · OLLAMA</div><h1>AI Assistant</h1><p class="sub">Connected through FastAPI to your local Llama 3.2:3B model.</p></div></div>
+  <div class="card"><h2>RehabFlex assistant</h2><p class="sub">Ask about the project, model outputs, demo history, data analysis, or draft a project report. The dashboard history is sent as context when relevant.</p><div class="notice">Only demo/synthetic assessment data is available here. Do not enter names, contact details, or other identifying patient information. AI output is not medical advice.</div><div class="chat" id="chat" aria-live="polite"><div class="msg">Hi! I’m connected to your local Llama 3.2:3B model through FastAPI. What would you like to analyze?</div></div><form class="chatrow" id="chatForm"><input id="chatInput" maxlength="2000" placeholder="Ask about RehabFlex or request a report…" required><button class="btn" id="chatSend">Send</button></form><p class="sub" id="chatStatus" role="status"></p></div>
+</section>
+
+<section class="page" id="page-servo">
+  <div class="heading">
+    <div>
+      <div class="eyebrow">THERAPIST WORKSPACE</div>
+      <h1>Manual Servo Controls</h1>
+      <p class="sub">Control each finger independently.</p>
+    </div>
+  </div>
+
+  <div class="notice">
+    Prototype mode: Test without wearing the glove. Only use the configured demo angle range.
+    A model result requiring clinician review locks all manual movement.
+  </div>
+  <div class="card" style="margin-bottom:16px">
+    <label style="display:flex;gap:10px;align-items:flex-start">
+      <input type="checkbox" id="manualServoUnlock">
+      <span>I am the responsible clinician, I have checked the mechanism and I explicitly authorize this unloaded manual demo test.</span>
+    </label>
+  </div>
+
+  <div class="grid servos">
+    <div class="card servo">
+      <h3>👍 Thumb</h3>
+      <input type="range" id="servo1" min="0" max="180" value="90">
+      <p>Angle: <strong id="angle1">90°</strong></p>
+      <label for="speed1">Movement Speed:</label>
+      <select id="speed1">
+        <option value="100">Very Slow</option>
+        <option value="60" selected>Slow</option>
+        <option value="30">Medium</option>
+        <option value="15">Fast</option>
+      </select>
+      <button class="btn" onclick="applyServo(1)">Apply</button>
+    </div>
+
+    <div class="card servo">
+      <h3>☝️ Index Finger</h3>
+      <input type="range" id="servo2" min="0" max="180" value="90">
+      <p>Angle: <strong id="angle2">90°</strong></p>
+      <label for="speed2">Movement Speed:</label>
+      <select id="speed2">
+        <option value="100">Very Slow</option>
+        <option value="60" selected>Slow</option>
+        <option value="30">Medium</option>
+        <option value="15">Fast</option>
+      </select>
+      <button class="btn" onclick="applyServo(2)">Apply</button>
+    </div>
+
+    <div class="card servo">
+      <h3>Middle Finger</h3>
+      <input type="range" id="servo3" min="0" max="180" value="90">
+      <p>Angle: <strong id="angle3">90°</strong></p>
+      <label for="speed3">Movement Speed:</label>
+      <select id="speed3">
+        <option value="100">Very Slow</option>
+        <option value="60" selected>Slow</option>
+        <option value="30">Medium</option>
+        <option value="15">Fast</option>
+      </select>
+      <button class="btn" onclick="applyServo(3)">Apply</button>
+    </div>
+
+    <div class="card servo">
+      <h3>Ring Finger</h3>
+      <input type="range" id="servo4" min="0" max="180" value="90">
+      <p>Angle: <strong id="angle4">90°</strong></p>
+      <label for="speed4">Movement Speed:</label>
+      <select id="speed4">
+        <option value="100">Very Slow</option>
+        <option value="60" selected>Slow</option>
+        <option value="30">Medium</option>
+        <option value="15">Fast</option>
+      </select>
+      <button class="btn" onclick="applyServo(4)">Apply</button>
+    </div>
+
+    <div class="card servo">
+      <h3>Little Finger</h3>
+      <input type="range" id="servo5" min="0" max="180" value="90">
+      <p>Angle: <strong id="angle5">90°</strong></p>
+      <label for="speed5">Movement Speed:</label>
+      <select id="speed5">
+        <option value="100">Very Slow</option>
+        <option value="60" selected>Slow</option>
+        <option value="30">Medium</option>
+        <option value="15">Fast</option>
+      </select>
+      <button class="btn" onclick="applyServo(5)">Apply</button>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <h3>Apply All</h3>
+    <p class="sub">Send the selected angles and speeds to all five servos.</p>
+    <button class="btn" id="applyAllServos">Apply All Positions</button>
+    <button class="btn secondary" id="legacyEmergencyStop" type="button">Emergency Stop</button>
+    <p id="servoStatus" role="status"></p>
+  </div>
+</section>
+
+<section class="page" id="page-settings">
+  <div class="heading"><div><div class="eyebrow">CONFIGURATION</div><h1>Settings</h1><p class="sub">Configure the FastAPI base URL used by this dashboard.</p></div></div>
+  <div class="card"><h2>Backend connection</h2><p class="sub">Keep the local API server running while using the dashboard.</p><form id="settingsForm" style="margin-top:16px"><div class="field"><label for="apiUrl">FastAPI base URL</label><input id="apiUrl" type="url" value="http://127.0.0.1:8000" required></div><div class="actions"><button class="btn">Save and test connection</button><button class="btn secondary" type="button" id="testApi">Test connection</button></div></form><p class="foot">Local development only. Do not expose this demo API publicly without authentication and security review.</p></div>
+</section>
+</div>
+</main>
+</div>
+<div class="toast" id="toast"></div>
+</body>
+</html>

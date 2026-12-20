@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Glove Controls{% endblock %}
+{% block page_title %}Rehab glove controls{% endblock %}
+{% block page_sub %}All manual movement commands pass through the centralized, serialized hardware command manager.{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="card-panel">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div><h5 class="mb-1">Five-servo control</h5><div class="text-muted small">Prototype command range: 0°–180°. Calibrate each servo/linkage with the glove off-hand before use.</div></div>
+        {% if hardware.connected %}<span class="badge text-bg-success">ESP8266 connected</span>{% elif hardware.configured %}<span class="badge text-bg-warning">ESP8266 unavailable</span>{% else %}<span class="badge text-bg-secondary">Demo mode</span>{% endif %}
+      </div>
+      <div id="servo-error" class="alert alert-warning {% if hardware.connected %}d-none{% endif %}">{{ hardware.message|default:"Set NODEMCU_BASE_URL in .env to enable physical controls." }}</div>
+      <div class="vstack gap-3">
+        <div class="servo-row" data-servo="1"><label class="form-label d-flex justify-content-between">Thumb <span>90°</span></label><input class="form-range" type="range" min="0" max="180" value="90"></div>
+        <div class="servo-row" data-servo="2"><label class="form-label d-flex justify-content-between">Index <span>90°</span></label><input class="form-range" type="range" min="0" max="180" value="90"></div>
+        <div class="servo-row" data-servo="3"><label class="form-label d-flex justify-content-between">Middle <span>90°</span></label><input class="form-range" type="range" min="0" max="180" value="90"></div>
+        <div class="servo-row" data-servo="4"><label class="form-label d-flex justify-content-between">Ring <span>90°</span></label><input class="form-range" type="range" min="0" max="180" value="90"></div>
+        <div class="servo-row" data-servo="5"><label class="form-label d-flex justify-content-between">Little <span>90°</span></label><input class="form-range" type="range" min="0" max="180" value="90"></div>
+      </div>
+      <div class="d-flex flex-wrap gap-2 mt-4"><select id="speed" class="form-select" style="max-width:200px"><option value="30">Normal speed</option><option value="15">Fast speed</option><option value="60">Slow speed</option><option value="100">Very slow</option></select><button id="send-all" class="btn btn-primary" {% if not hardware.connected %}disabled{% endif %}>Send all positions</button><button id="go-home" class="btn btn-outline-secondary" {% if not hardware.connected %}disabled{% endif %}>Home (90°)</button><button id="emergency-stop" class="btn btn-danger" {% if not hardware.connected %}disabled{% endif %}>Emergency stop</button><button id="reset-stop" class="btn btn-outline-danger" {% if not hardware.connected %}disabled{% endif %}>Reset stop</button></div>
+      <div id="servo-result" class="small mt-3 text-muted" aria-live="polite"></div>
+    </div>
+  </div>
+  <div class="col-lg-4"><div class="card-panel"><h5>Connection safety</h5><ul class="text-muted small mb-0"><li>The dashboard works without hardware.</li><li>Commands require therapist or admin login.</li><li>All movement requests are serialized by one command manager; a batch cannot be interleaved by another page request.</li><li>Emergency stop bypasses the movement lock and interrupts the current move.</li><li>Disconnected hardware returns an error; it never reports a fake success.</li><li>Camera tracking remains an optional local utility in <code>integrations/camera</code>.</li></ul></div></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const getCookie = name => document.cookie.split('; ').find(v => v.startsWith(name + '='))?.split('=')[1] || '';
+const csrf = () => decodeURIComponent(getCookie('csrftoken'));
+const output = document.getElementById('servo-result');
+const controls = [...document.querySelectorAll('.servo-row input'), document.getElementById('send-all'), document.getElementById('go-home'), document.getElementById('reset-stop')];
+
+document.querySelectorAll('.servo-row input').forEach(input => input.addEventListener('input', () => {
+  input.previousElementSibling.querySelector('span').textContent = input.value + '°';
+}));
+
+async function postJSON(url, body = {}) {
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json', 'X-CSRFToken': csrf()},
+    body: JSON.stringify(body)
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || 'Hardware command failed');
+  return data;
+}
+
+function setBusy(busy) {
+  controls.forEach(control => { if (control) control.disabled = busy; });
+  const stop = document.getElementById('emergency-stop');
+  if (stop) stop.disabled = false; // stop must remain available during a move
+}
+
+document.getElementById('send-all').addEventListener('click', async () => {
+  setBusy(true); output.textContent = 'Sending serialized movement batch…';
+  try {
+    const commands = [...document.querySelectorAll('.servo-row')].map(row => ({
+      servo_id: Number(row.dataset.servo),
+      angle: Number(row.querySelector('input').value),
+      speed: Number(document.getElementById('speed').value)
+    }));
+    const data = await postJSON('{% url "api_servo_batch_command" %}', {commands});
+    output.textContent = `Coordinated batch complete. ${data.commands.length} servo targets accepted.`;
+  } catch (error) { output.textContent = 'Command failed: ' + error.message; }
+  finally { setBusy(false); }
+});
+
+document.getElementById('go-home').addEventListener('click', async () => {
+  setBusy(true); output.textContent = 'Moving to home position…';
+  try { await postJSON('{% url "api_hardware_home" %}'); output.textContent = 'Home position reached.'; }
+  catch (error) { output.textContent = 'Home failed: ' + error.message; }
+  finally { setBusy(false); }
+});
+
+document.getElementById('emergency-stop').addEventListener('click', async () => {
+  output.textContent = 'Emergency stop requested…';
+  try { await postJSON('{% url "api_hardware_stop" %}'); output.textContent = 'Emergency stop active. Reset only after checking the glove is clear.'; }
+  catch (error) { output.textContent = 'Emergency stop request failed: ' + error.message; }
+});
+
+document.getElementById('reset-stop').addEventListener('click', async () => {
+  setBusy(true); output.textContent = 'Resetting emergency stop…';
+  try { await postJSON('{% url "api_hardware_reset_stop" %}'); output.textContent = 'Emergency stop reset. Check the mechanism before issuing movement.'; }
+  catch (error) { output.textContent = 'Reset failed: ' + error.message; }
+  finally { setBusy(false); }
+});
+</script>
+{% endblock %}

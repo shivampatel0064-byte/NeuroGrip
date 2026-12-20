@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Settings{% endblock %}
+{% block page_title %}Settings{% endblock %}
+{% block page_sub %}System information and shortcuts.{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-6"><div class="panel"><h6>System</h6>
+    <div class="list-line"><span class="text-muted">Django</span><span class="ms-auto">{{ django_version }}</span></div>
+    <div class="list-line"><span class="text-muted">Database</span><span class="ms-auto">{{ database }}</span></div>
+    <div class="list-line"><span class="text-muted">Time zone</span><span class="ms-auto">{{ time_zone }}</span></div>
+    <div class="list-line"><span class="text-muted">Debug mode</span><span class="ms-auto">{% if debug %}<span class="pill amber">On</span>{% else %}<span class="pill green">Off</span>{% endif %}</span></div>
+    <div class="list-line"><span class="text-muted">Glove API endpoint</span><code class="ms-auto small">{{ api_url }}</code></div>
+  </div></div>
+  <div class="col-lg-6"><div class="panel"><h6>Shortcuts</h6>
+    <div class="d-grid gap-2">
+      <a class="btn btn-outline-light text-start" href="{% url 'admin:index' %}"><i class="bi bi-database-gear me-2"></i>Django admin (raw data)</a>
+      <a class="btn btn-outline-light text-start" href="{% url 'profile' %}"><i class="bi bi-person me-2"></i>My profile</a>
+      <a class="btn btn-outline-light text-start" href="{% url 'password_change' %}"><i class="bi bi-key me-2"></i>Change my password</a>
+    </div></div></div>
+</div>
+{% endblock %}

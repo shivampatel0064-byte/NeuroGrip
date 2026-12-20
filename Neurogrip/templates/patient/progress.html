@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Progress{% endblock %}
+{% block page_title %}Progress{% endblock %}
+{% block page_sub %}Track your improvement over time.{% endblock %}
+{% block top_actions %}
+<form method="get"><select name="weeks" class="form-select form-select-sm" onchange="this.form.submit()">
+  {% for w in week_options %}<option value="{{ w }}" {% if w == weeks %}selected{% endif %}>Last {{ w }} weeks</option>{% endfor %}
+</select></form>
+{% endblock %}
+{% block content %}
+<div class="row g-3 mb-3">
+  {% for c in cards %}
+  <div class="col-md-4"><div class="panel">
+    <div class="text-muted small">{{ c.label }}</div>
+    <div class="d-flex align-items-baseline gap-2">
+      <span class="fs-2 fw-bold">{{ c.value|default_if_none:"–" }}</span>
+      {% if c.change is not None %}<span class="delta {% if c.change >= 0 %}up{% else %}down{% endif %}">
+        <i class="bi bi-arrow-{% if c.change >= 0 %}up{% else %}down{% endif %}-short"></i>{{ c.change }}%</span>{% endif %}
+    </div>
+    <canvas id="spark-{{ forloop.counter0 }}" height="46"></canvas>
+  </div></div>
+  {% endfor %}
+</div>
+
+<div class="panel mb-3">
+  <div class="d-flex align-items-baseline gap-3">
+    <h6 class="mb-0">Completed exercises</h6>
+    <span class="fs-4 fw-bold">{{ completion.done }} / {{ completion.total }}</span>
+    <span class="delta up">{{ completion.pct }}%</span>
+  </div>
+  <div class="progress mt-3" style="height:8px;background:#1b2c52"><div class="progress-bar" style="width:{{ completion.pct }}%"></div></div>
+</div>
+{% include "partials/_progress_charts.html" %}
+{{ cards_json|json_script:"cards-data" }}
+{% endblock %}
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const cards = JSON.parse(document.getElementById("cards-data").textContent);
+  const colors = [window.PALETTE.blue, window.PALETTE.green, window.PALETTE.purple];
+  cards.forEach(function (c, i) {
+    new Chart(document.getElementById("spark-" + i), {
+      type: "line",
+      data: { labels: c.points.map((_, k) => k + 1), datasets: [{ data: c.points, borderColor: colors[i], backgroundColor: colors[i] + "22", fill: true, tension: .35, pointRadius: 0, borderWidth: 2 }] },
+      options: { plugins: { legend: { display: false }, tooltip: { enabled: false } }, scales: { x: { display: false }, y: { display: false } }, events: [] }
+    });
+  });
+});
+</script>
+{% endblock %}
